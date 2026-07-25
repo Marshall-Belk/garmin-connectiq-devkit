@@ -100,3 +100,39 @@ the official docs for anything version- or device-specific.
 - Run `scripts/check.sh` (strict release build all devices + tests + `.iq`) before every
   submission, then the manual list in [PUBLISHING.md](PUBLISHING.md) — including an
   **on-device soak** on real hardware, which the simulator can't fully replace.
+
+## Common pitfalls (learned the hard way)
+
+Concrete bugs that are easy to introduce and easy to miss — worth a grep before shipping.
+
+- **`native` is a reserved keyword.** So are the type/qualifier words. Don't name a local
+  `native` (or `var`, `method`, …); the compiler's error points at a mismatched brace far
+  away, not the real line. If a brace error makes no sense, look for a keyword used as an
+  identifier.
+- **Label hourly forecast columns from each entry's `forecastTime`, not `clock.hour + i`.**
+  `Weather.getHourlyForecast()` entries are keyed by their own `forecastTime`, and the first
+  entry is usually the *next* top-of-hour — so `clock.hour + i` mislabels every column.
+  Use `Gregorian.info(item.forecastTime, FORMAT_SHORT).hour`.
+- **`Float.format("%.0f")` renders `"-0"`** for values in `(-0.5, 0)`. Normalize (`if
+  (s.equals("-0")) { s = "0"; }`) before display — temperatures near zero otherwise show `-0°`.
+- **Weather condition: `getCurrentConditions()` can be null or stale; forecast entries have
+  their own `condition`.** Prefer current, fall back to `forecast[0].condition`. Note the
+  simulator's Weather editor only sets the *current* condition — it can't vary per-hour
+  forecast conditions, so test icon changes via the current condition.
+- **Don't call `ActivityMonitor.getInfo()` / `System.getSystemStats()` per widget in the
+  draw path.** In the once-per-second high-power path, fetch each once per `onUpdate` and
+  pass the snapshot down. It's easy to accidentally call `getInfo()` inside a per-metric loop.
+- **Guard `System.getDisplayMode()` with `System has :getDisplayMode`** everywhere, including
+  in the AOD renderer — not just the main view. An unguarded call is a latent crash if the
+  product list ever widens.
+- **AOD: draw a large time as a hollow OUTLINE, not filled.** On AMOLED only lit pixels cost
+  power, so outline the time (draw the glyph offset 8× in a dim color, then overdraw the
+  interior in black) — you get a big, legible always-on time that stays under the luminance
+  budget. Keep the AOD view sparse, predominantly black, and shifted every minute (use
+  genuinely coprime shift periods so the position doesn't silently repeat).
+- **Centering tinted SVG icons: normalize by native size.** Icon SVGs often have different
+  `width`/viewBox sizes, so a fixed pixel offset mis-centers them at different scales.
+  Compute the scale from each icon's native size and center via the `AffineTransform`.
+- **Shell (toolkit scripts): `cmd && other` as the last line of a function returns non-zero
+  when the guard is false** — under `set -euo pipefail` that aborts the caller. Use an
+  explicit `if`. (Bit us in the toolkit's own scripts.)
