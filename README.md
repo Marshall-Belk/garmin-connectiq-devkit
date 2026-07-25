@@ -35,16 +35,20 @@ screenshots back.
 ## Quickstart
 
 ```sh
-git clone <this-repo> garmin-connectiq-devkit
+git clone https://github.com/bayville/garmin-connectiq-devkit
 cd garmin-connectiq-devkit
-./scripts/setup.sh                 # installs Java/key/extension; guides SDK install
+./install.sh          # puts the `ciqkit` command on your PATH (~/.local/bin)
+ciqkit setup          # installs Java/key/extension; guides the SDK install
 
 # then, from your Monkey C project directory:
-/path/to/garmin-connectiq-devkit/scripts/build.sh          # BUILD SUCCESSFUL
-/path/to/garmin-connectiq-devkit/scripts/simctl.sh launch  # runs in the simulator
-/path/to/garmin-connectiq-devkit/scripts/simctl.sh set battery=15 charging=on
-/path/to/garmin-connectiq-devkit/scripts/simctl.sh shot    # face-only PNG
+ciqkit build                          # BUILD SUCCESSFUL
+ciqkit sim launch                     # runs in the simulator
+ciqkit sim set battery=15 charging=on # deterministic device state
+ciqkit sim shot                       # face-only PNG
 ```
+
+> Prefer not to install? Every command also works as the script directly, e.g.
+> `/path/to/garmin-connectiq-devkit/scripts/simctl.sh launch`.
 
 The SDK itself needs a free Garmin account (the SDK Manager download can't be scripted) —
 `setup.sh` walks you through that one manual step. See [docs/INSTALL.md](docs/INSTALL.md).
@@ -61,16 +65,16 @@ the directory name and devices are read from `manifest.xml`. To be explicit, cop
 # CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"
 ```
 
-## `simctl` at a glance
+## `ciqkit sim` at a glance
 
 ```sh
-simctl.sh launch | reload
-simctl.sh set battery=15 charging=on dnd=on notify=3   # file-based, deterministic
-simctl.sh display aod                                   # [UI] high|aod|off
-simctl.sh weather --avail on --cond Rain --temp 9       # [UI]
-simctl.sh shot [path]
-simctl.sh scenario <name> | list | gallery all
-simctl.sh test [device]
+ciqkit sim launch | reload
+ciqkit sim set battery=15 charging=on dnd=on notify=3   # file-based, deterministic
+ciqkit sim display aod                                   # [UI] high|aod|off
+ciqkit sim weather --avail on --cond Rain --temp 9       # [UI]
+ciqkit sim shot [path]
+ciqkit sim scenario <name> | list | gallery all
+ciqkit test [device]
 ```
 
 `set` keys: `battery charging days dnd notify alarms sleep time units colorshift
@@ -85,8 +89,8 @@ Named device states live in [`scenarios/default.scenarios`](scenarios/default.sc
 with an `index.md`:
 
 ```sh
-simctl.sh scenario low-battery
-simctl.sh gallery all
+ciqkit sim scenario low-battery
+ciqkit sim gallery all
 ```
 
 Runnable examples (smoke test, battery sweep, store screenshots) are in
@@ -95,6 +99,8 @@ Runnable examples (smoke test, battery sweep, store screenshots) are in
 ## Repository layout
 
 ```
+ciqkit      single CLI entry point (install.sh puts it on your PATH)
+install.sh  symlink ciqkit into ~/.local/bin
 scripts/    setup, build, test, export, check (preflight gate), simctl (the CLI)
 lib/        common.sh — config + SDK/Java env resolution + strictness defaults
 scenarios/  default.scenarios — named device-state configs

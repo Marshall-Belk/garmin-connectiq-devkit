@@ -5,13 +5,17 @@ description: Bootstrap a Garmin Connect IQ / Monkey C development environment on
 
 # Set up Connect IQ development (garmin-connectiq-devkit)
 
-Goal: get a machine from nothing to "can build a Monkey C app and run it in the
-simulator". Full detail: [`docs/INSTALL.md`](../../../docs/INSTALL.md).
+> **This skill drives the garmin-connectiq-devkit toolkit.** Get it once:
+> `git clone https://github.com/bayville/garmin-connectiq-devkit && cd garmin-connectiq-devkit && ./install.sh`
+> — that puts the `ciqkit` command on your PATH. Full detail:
+> [INSTALL.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/INSTALL.md).
+
+Goal: get a machine from nothing to "can build a Monkey C app and run it in the simulator".
 
 ## Run the bootstrapper first
 
 ```sh
-scripts/setup.sh
+ciqkit setup
 ```
 
 It is idempotent and automates what it can:
@@ -31,31 +35,33 @@ account. When `setup.sh` reports no active SDK, tell the user to:
 3. Install the **latest Connect IQ SDK** and mark it **Active**.
 4. In the **Devices** tab, install the device(s) the target project's `manifest.xml`
    lists (`<iq:product id="...">`).
-5. Re-run `scripts/setup.sh`.
+5. Re-run `ciqkit setup`.
 
 Do NOT ask the user for Garmin credentials or try to automate the login.
 
 ## Configure the project
 
-Each Monkey C project needs a `ciqkit.conf` (copy `ciqkit.conf.example`) — or rely on
-auto-detection (app name = dir name, devices parsed from `manifest.xml`). See
-[`README.md`](../../../README.md).
+Each Monkey C project needs a `ciqkit.conf` (copy the toolkit's `ciqkit.conf.example`) — or
+rely on auto-detection (app name = dir name, devices parsed from `manifest.xml`). See
+[README.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/README.md).
 
 ## Verify it works
 
 ```sh
-cd <project> && <toolkit>/scripts/build.sh          # expect BUILD SUCCESSFUL
-<toolkit>/scripts/test.sh                            # expect PASSED (…failed=0, errors=0)
-<toolkit>/scripts/simctl.sh launch                   # app renders in the simulator
-<toolkit>/scripts/check.sh                            # publish-readiness gate (strict L3)
+cd <project>
+ciqkit build          # expect BUILD SUCCESSFUL
+ciqkit test           # expect PASSED (…failed=0, errors=0)
+ciqkit sim launch     # app renders in the simulator
+ciqkit check          # publish-readiness gate (strict L3)
 ```
 
 Builds/tests/export use **strict type-check level 3 + warnings** by default, so a project
-stays publish-ready from the start. `check.sh` runs the full gate (strict release build for
-all devices → tests → `.iq` export). See [`docs/PUBLISHING.md`](../../../docs/PUBLISHING.md).
+stays publish-ready from the start. `ciqkit check` runs the full gate (strict release build
+for all devices → tests → `.iq` export). See
+[PUBLISHING.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/PUBLISHING.md).
 
 ## Governance (do not skip)
 
 If you change `setup.sh` or the install flow, update this skill and `docs/INSTALL.md`
 in the same change and re-verify on a real machine. See
-[`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/CONTRIBUTING.md).

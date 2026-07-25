@@ -5,16 +5,20 @@ description: Develop Garmin Connect IQ apps and watch faces in Monkey C with thi
 
 # Developing Garmin Connect IQ apps (Monkey C)
 
-This toolkit makes a Monkey C project build strictly, test, run in the simulator, and stay
-publish-ready. Use it for any watch face / data field / widget / device-app work.
+Build strictly, test, run in the simulator, and stay publish-ready — for any watch face /
+data field / widget / device-app.
+
+> **Uses the `ciqkit` command.** If it isn't on PATH: clone
+> https://github.com/bayville/garmin-connectiq-devkit and run `./install.sh` once (or call
+> the repo's `scripts/*.sh` directly). Run from your project dir, or set `CIQKIT_PROJECT`.
 
 ## Core loop
 
 ```sh
-scripts/build.sh [device]        # strict build: type-check level 3 + warnings (default)
-scripts/test.sh  [device]        # unit tests -> PASSED (…failed=0, errors=0)
-scripts/simctl.sh reload         # push latest build into a running simulator
-scripts/check.sh                 # full publish gate: strict release (all devices)+tests+.iq
+ciqkit build [device]        # strict build: type-check level 3 + warnings (default)
+ciqkit test  [device]        # unit tests -> PASSED (…failed=0, errors=0)
+ciqkit sim reload            # push latest build into a running simulator
+ciqkit check                 # full publish gate: strict release (all devices)+tests+.iq
 ```
 
 Builds are **strict by default** (`-l 3 -w`) so type errors surface immediately, not at
@@ -23,21 +27,22 @@ as escape hatches.)
 
 ## Where things live
 
-- **Write tests** for pure logic behind the `(:test)` annotation; run with `test.sh`.
+- **Write tests** for pure logic behind the `(:test)` annotation; run with `ciqkit test`.
   Cover boundaries (0/100 battery, C/F, 12/24h, null vs present data). For draw/AOD code,
-  use a mock `Dc`. → [`docs/TESTING.md`](../../../docs/TESTING.md)
+  use a mock `Dc`. → [TESTING.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/TESTING.md)
 - **See it render / reproduce device state** → skill **`ciq-sim-control`** and
-  [`docs/SIMULATOR_CONTROL.md`](../../../docs/SIMULATOR_CONTROL.md). Prefer a screenshot to
-  confirm any visual change.
+  [SIMULATOR_CONTROL.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/SIMULATOR_CONTROL.md).
+  Prefer a screenshot to confirm any visual change.
 - **Set up / fix the environment** → skill **`ciq-setup`**.
-- **Prepare for the Store** → [`docs/PUBLISHING.md`](../../../docs/PUBLISHING.md)
-  (`check.sh` gate + the manual checklist: minimal permissions, assets, on-device soak).
+- **Prepare for the Store** → [PUBLISHING.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/PUBLISHING.md)
+  (`ciqkit check` gate + the manual checklist: minimal permissions, assets, on-device soak).
 - **Language + platform best practices** (typing, null/`has`, memory, power, AOD,
-  resolution independence, localization) → [`docs/BEST_PRACTICES.md`](../../../docs/BEST_PRACTICES.md).
+  resolution independence, localization) →
+  [BEST_PRACTICES.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/BEST_PRACTICES.md).
   Read it before writing non-trivial Monkey C.
 - **Official APIs, device capabilities, design/UX & watch-face guidelines** →
-  [`docs/REFERENCES.md`](../../../docs/REFERENCES.md). Consult these for anything
-  version-specific rather than guessing.
+  [REFERENCES.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/docs/REFERENCES.md).
+  Consult these for anything version-specific rather than guessing.
 
 ## Good habits this toolkit assumes
 
@@ -49,4 +54,4 @@ as escape hatches.)
 ## Rule
 
 Changing toolkit script behavior REQUIRES updating the matching skill + docs and verifying
-on a real simulator ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md)).
+on a real simulator ([CONTRIBUTING.md](https://github.com/bayville/garmin-connectiq-devkit/blob/main/CONTRIBUTING.md)).

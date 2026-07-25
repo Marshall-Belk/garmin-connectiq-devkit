@@ -12,10 +12,15 @@ automated by [`scripts/setup.sh`](../scripts/setup.sh); one step needs a Garmin 
 ## 1. Run the bootstrapper
 
 ```sh
-git clone <this-repo> garmin-connectiq-devkit
+git clone https://github.com/bayville/garmin-connectiq-devkit
 cd garmin-connectiq-devkit
-./scripts/setup.sh
+./install.sh      # puts `ciqkit` on your PATH (~/.local/bin); re-runnable
+ciqkit setup
 ```
+
+`./install.sh` symlinks the `ciqkit` command into `~/.local/bin` (override with
+`CIQKIT_BINDIR`). If that dir isn't on your PATH it prints the one line to add. You can skip
+it and call `./scripts/*.sh` directly, but `ciqkit` is what the skills and docs assume.
 
 It installs/verifies:
 
