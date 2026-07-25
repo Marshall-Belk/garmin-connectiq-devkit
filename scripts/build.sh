@@ -14,10 +14,11 @@ ciq_require_key
 mkdir -p "$CIQKIT_BIN"
 OUT="$(ciq_prg "$DEVICE")"
 
-echo "Building $CIQKIT_APP for $DEVICE ($([[ $RELEASE == true ]] && echo release || echo debug))..."
+echo "Building $CIQKIT_APP for $DEVICE ($([[ $RELEASE == true ]] && echo release || echo debug), typecheck $CIQKIT_TYPECHECK)..."
+# shellcheck disable=SC2046
 if $RELEASE; then
-    monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" -w -l 3 -r -O 2
+    monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" $(ciq_strict_flags) -r -O 2
 else
-    monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" -w -l 3
+    monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" $(ciq_strict_flags)
 fi
 echo "Built $OUT"

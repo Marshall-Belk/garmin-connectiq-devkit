@@ -25,6 +25,10 @@ screenshots back.
   the two states that have no file (weather + display mode), plus screenshots.
 - **Reusable configs + a gallery runner** — name device states once, then `scenario` or
   `gallery all` them into a screenshot folder to eyeball differences.
+- **Publish-ready from day one** — every build/test/export uses Garmin's strict
+  type-check level 3 + warnings, and `scripts/check.sh` runs the full submission gate
+  (strict release build for all devices → tests → `.iq` export). No type/lint debt to
+  clean up later. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
 - **Agent skills** — `ciq-setup` and `ciq-sim-control` so an AI agent knows how to use all
   of the above, with a strict rule that scripts and skills change together.
 
@@ -91,13 +95,13 @@ Runnable examples (smoke test, battery sweep, store screenshots) are in
 ## Repository layout
 
 ```
-scripts/    setup, build, test, export, simctl (the CLI)
-lib/        common.sh — config + SDK/Java env resolution
+scripts/    setup, build, test, export, check (preflight gate), simctl (the CLI)
+lib/        common.sh — config + SDK/Java env resolution + strictness defaults
 scenarios/  default.scenarios — named device-state configs
 examples/   runnable example scripts
 templates/  ciqkit.conf / scenarios.local templates
-docs/       INSTALL · SIMULATOR_CONTROL · TESTING · SCREENSHOTS · REFERENCES
-.claude/skills/  ciq-setup · ciq-sim-control (agent skills)
+docs/       INSTALL · SIMULATOR_CONTROL · TESTING · SCREENSHOTS · PUBLISHING · REFERENCES
+.claude/skills/  ciq-dev · ciq-setup · ciq-sim-control (agent skills)
 AGENTS.md   agent guide   ·   CONTRIBUTING.md   golden rule + checklist
 ```
 

@@ -44,6 +44,18 @@ CIQKIT_DEVICE_DEFAULT="${CIQKIT_DEVICE_DEFAULT:-${CIQKIT_DEVICES%% *}}"
 # Developer key: env override, else a shared per-user key outside any repo.
 CIQKIT_DEV_KEY="${CIQKIT_DEV_KEY:-${GARMIN_DEV_KEY:-$HOME/.garmin/keys/developer_key.der}}"
 
+# Publish-readiness defaults: strict type checking (level 3) + warnings, always.
+# Garmin's type-check levels: 0/1 gradual, 2 informative, 3 strict (enforced).
+# Keep these strict from day one so type/lint debt never accumulates.
+CIQKIT_TYPECHECK="${CIQKIT_TYPECHECK:-3}"
+CIQKIT_WARN="${CIQKIT_WARN:-on}"
+
+ciq_strict_flags() {  # echo the monkeyc strictness flags (-l N [-w])
+    local f="-l $CIQKIT_TYPECHECK"
+    [[ "$CIQKIT_WARN" == "on" ]] && f="$f -w"
+    echo "$f"
+}
+
 # --- helpers ----------------------------------------------------------------
 die() { echo "ciqkit: $*" >&2; exit 1; }
 

@@ -9,5 +9,6 @@ ciq_require_key
 mkdir -p "$CIQKIT_BIN"
 OUT="${1:-$CIQKIT_BIN/$CIQKIT_APP.iq}"
 
-monkeyc -e -f "$CIQKIT_JUNGLE" -y "$CIQKIT_DEV_KEY" -o "$OUT" -w -l 3 -r -O 2
+# shellcheck disable=SC2046
+monkeyc -e -f "$CIQKIT_JUNGLE" -y "$CIQKIT_DEV_KEY" -o "$OUT" $(ciq_strict_flags) -r -O 2
 echo "Exported $OUT"

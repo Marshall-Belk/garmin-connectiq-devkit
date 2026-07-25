@@ -9,8 +9,10 @@ optional AI orchestration on top.
 
 | Task | Use |
 |------|-----|
+| Write / change Monkey C code, watch faces | skill `ciq-dev` (routes to build/test/check) |
 | Set up SDK / Java / key / extension | `scripts/setup.sh` · skill `ciq-setup` |
 | Build / test / export a project | `scripts/build.sh` · `test.sh` · `export.sh` |
+| Publish-readiness gate (strict L3 build + tests + export) | `scripts/check.sh` · [docs/PUBLISHING.md](docs/PUBLISHING.md) |
 | Drive the simulator, screenshots | `scripts/simctl.sh` · skill `ciq-sim-control` |
 | Reusable device configs | `scenarios/default.scenarios`, project `scenarios.local` |
 | Runnable examples | `examples/` |

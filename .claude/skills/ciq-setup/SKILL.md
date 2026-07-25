@@ -47,7 +47,12 @@ auto-detection (app name = dir name, devices parsed from `manifest.xml`). See
 cd <project> && <toolkit>/scripts/build.sh          # expect BUILD SUCCESSFUL
 <toolkit>/scripts/test.sh                            # expect PASSED (…failed=0, errors=0)
 <toolkit>/scripts/simctl.sh launch                   # app renders in the simulator
+<toolkit>/scripts/check.sh                            # publish-readiness gate (strict L3)
 ```
+
+Builds/tests/export use **strict type-check level 3 + warnings** by default, so a project
+stays publish-ready from the start. `check.sh` runs the full gate (strict release build for
+all devices → tests → `.iq` export). See [`docs/PUBLISHING.md`](../../../docs/PUBLISHING.md).
 
 ## Governance (do not skip)
 

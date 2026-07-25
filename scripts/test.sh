@@ -11,8 +11,9 @@ ciq_require_key
 mkdir -p "$CIQKIT_BIN"
 OUT="$CIQKIT_BIN/$CIQKIT_APP-test-$DEVICE.prg"
 
-echo "Building test binary for $DEVICE..."
-monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" -t -w -l 3
+echo "Building test binary for $DEVICE (typecheck $CIQKIT_TYPECHECK)..."
+# shellcheck disable=SC2046
+monkeyc -f "$CIQKIT_JUNGLE" -d "$DEVICE" -y "$CIQKIT_DEV_KEY" -o "$OUT" -t $(ciq_strict_flags)
 
 ciq_start_sim
 echo "Running tests on $DEVICE..."
