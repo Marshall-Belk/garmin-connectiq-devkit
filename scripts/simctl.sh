@@ -130,8 +130,25 @@ cmd_ini() {
 # ---------------------------------------------------------------------------
 # UI automation — weather + display mode + screenshots
 # ---------------------------------------------------------------------------
+# Dismiss any stray "Save" panel (a failed capture can leave one open, which then
+# blocks every later UI command).
+_dismiss_save() {
+    osascript >/dev/null 2>&1 <<OSA || true
+tell application "System Events" to tell process "$SIM_PROC"
+  set frontmost to true
+  repeat 3 times
+    if (exists window "Save") then
+      key code 53
+      delay 0.3
+    end if
+  end repeat
+end tell
+OSA
+}
+
 _shot_once() {  # $1 = absolute output path
     local out="$1"
+    _dismiss_save        # start from a clean state — no leftover Save panel
     osa <<OSA
 tell application "System Events" to tell process "$SIM_PROC"
   set frontmost to true
@@ -150,7 +167,9 @@ tell application "System Events" to tell process "$SIM_PROC"
 end tell
 OSA
     sleep 0.5
-    [[ -f "$out" ]]
+    if [[ -f "$out" ]]; then return 0; fi
+    _dismiss_save        # capture failed — don't leave the panel blocking the retry
+    return 1
 }
 
 cmd_shot() {
@@ -158,6 +177,7 @@ cmd_shot() {
     mkdir -p "$SHOT_DIR"
     local out="${1:-$SHOT_DIR/shot-$(date +%Y%m%d-%H%M%S).png}"
     case "$out" in /*) : ;; *) out="$PWD/$out" ;; esac
+    mkdir -p "$(dirname "$out")"    # the save panel silently hangs on a missing dir
     rm -f "$out"
     # The Save-dialog automation can rarely flake under rapid succession; retry once.
     local attempt
@@ -200,15 +220,23 @@ cmd_weather() {  # [UI] [--avail on|off] [--cond NAME] [--temp C]
     local avail_line="" cond_line="" temp_line=""
     if [[ "$avail" == "on" ]]; then avail_line='if (value of checkbox "Weather Data Available" of dlg) is 0 then click checkbox "Weather Data Available" of dlg'
     elif [[ "$avail" == "off" ]]; then avail_line='if (value of checkbox "Weather Data Available" of dlg) is 1 then click checkbox "Weather Data Available" of dlg'; fi
+    # Select the condition, then read the popup back and retry — the popup
+    # occasionally doesn't register the first click.
     [[ -n "$cond" ]] && cond_line="try
         set tg to tab group 1 of dlg
         click radio button \"Current Weather\" of tg
-        delay 0.2
-        tell pop up button 1 of tg
-          click
-          delay 0.3
-          click menu item \"$cond\" of menu 1
-        end tell
+        delay 0.3
+        repeat 3 times
+          tell pop up button 1 of tg
+            click
+            delay 0.5
+            try
+              click menu item \"$cond\" of menu 1
+            end try
+          end tell
+          delay 0.4
+          if (value of pop up button 1 of tg as string) is \"$cond\" then exit repeat
+        end repeat
       end try"
     [[ -n "$temp" ]] && temp_line="try
         set value of text field 1 of (tab group 1 of dlg) to \"$temp\"
