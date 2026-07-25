@@ -1,0 +1,25 @@
+# Build artifacts (belong to the target project, never the toolkit)
+bin/
+*.prg
+*.iq
+*.debug.xml
+*-settings.json
+
+# Screenshots produced by simctl / gallery
+screenshots/
+*.png.tmp
+
+# Developer keys — NEVER commit
+*.der
+*.pem
+developer_key*
+
+# Local project config (users create their own)
+ciqkit.conf
+scenarios.local
+
+# macOS
+.DS_Store
+
+# Claude local settings
+.claude/settings.local.json

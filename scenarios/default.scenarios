@@ -1,0 +1,32 @@
+# default.scenarios — named simulator configurations you can run deterministically.
+#
+#   scripts/simctl.sh scenario <name>      # apply this config + screenshot
+#   scripts/simctl.sh gallery all          # run them all into one folder
+#
+# Format:  name: <tokens>
+#   File-based tokens (no UI, applied via simulator.ini + relaunch):
+#     battery=<pct> charging=on|off days=<n> dnd=on|off notify=<n> alarms=<n>
+#     sleep=on|off time=12|24 units=metric|statute colorshift=none|red|green|orange
+#   UI tokens (need Accessibility; only weather + display have no file):
+#     ui:display high|aod|off
+#     ui:weather --avail on|off --cond <Name> --temp <C>
+#
+# Add your own here or in a project-local `scenarios.local` (same format);
+# project entries override toolkit ones with the same name.
+
+normal:       battery=72 charging=off dnd=off notify=0 colorshift=none time=24
+charging:     battery=25 charging=on
+low-battery:  battery=8 charging=off
+critical:     battery=3 charging=off
+full:         battery=100 charging=off
+night:        dnd=on sleep=on
+busy-notify:  notify=7 dnd=off
+quiet:        notify=0 dnd=off
+imperial:     units=statute
+twelve-hour:  time=12
+burnin-red:   colorshift=red
+aod:          ui:display aod
+rain:         ui:weather --avail on --cond Rain --temp 9
+storm:        ui:weather --avail on --cond Thunderstorms --temp 21
+clear-hot:    ui:weather --avail on --cond Clear --temp 34
+snow:         ui:weather --avail on --cond Snow --temp -4

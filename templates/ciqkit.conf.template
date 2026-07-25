@@ -1,0 +1,11 @@
+# ciqkit.conf — copy to your Monkey C project root and uncomment what you need.
+# Identical to ../ciqkit.conf.example; kept here so `templates/` is self-contained.
+# All values are optional — the toolkit auto-detects sensible defaults.
+
+# CIQKIT_APP="MyWatchFace"                 # PRG basename; default = project dir name
+# CIQKIT_DEVICES="venu441mm venu445mm"     # default = parsed from manifest.xml
+# CIQKIT_DEVICE_DEFAULT="venu445mm"        # default = first device above
+# CIQKIT_JUNGLE="$CIQKIT_PROJECT/monkey.jungle"
+# CIQKIT_BIN="$CIQKIT_PROJECT/bin"
+# CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"
+# CIQKIT_SCENARIOS="$CIQKIT_PROJECT/my-extra.scenarios"
