@@ -130,12 +130,8 @@ cmd_ini() {
 # ---------------------------------------------------------------------------
 # UI automation — weather + display mode + screenshots
 # ---------------------------------------------------------------------------
-cmd_shot() {
-    require_running
-    mkdir -p "$SHOT_DIR"
-    local out="${1:-$SHOT_DIR/shot-$(date +%Y%m%d-%H%M%S).png}"
-    case "$out" in /*) : ;; *) out="$PWD/$out" ;; esac
-    rm -f "$out"
+_shot_once() {  # $1 = absolute output path
+    local out="$1"
     osa <<OSA
 tell application "System Events" to tell process "$SIM_PROC"
   set frontmost to true
@@ -154,8 +150,22 @@ tell application "System Events" to tell process "$SIM_PROC"
 end tell
 OSA
     sleep 0.5
-    [[ -f "$out" ]] || die "screenshot not written (grant Accessibility permission?): $out"
-    echo "$out"
+    [[ -f "$out" ]]
+}
+
+cmd_shot() {
+    require_running
+    mkdir -p "$SHOT_DIR"
+    local out="${1:-$SHOT_DIR/shot-$(date +%Y%m%d-%H%M%S).png}"
+    case "$out" in /*) : ;; *) out="$PWD/$out" ;; esac
+    rm -f "$out"
+    # The Save-dialog automation can rarely flake under rapid succession; retry once.
+    local attempt
+    for attempt in 1 2; do
+        if _shot_once "$out"; then echo "$out"; return 0; fi
+        sleep 1
+    done
+    die "screenshot not written after 2 attempts (grant Accessibility permission? modal open?): $out"
 }
 
 cmd_display() {  # [UI] high|aod|off
@@ -221,14 +231,21 @@ OSA
 # ---------------------------------------------------------------------------
 # scenarios (data-driven from scenarios/*.scenarios) + tests
 # ---------------------------------------------------------------------------
-_scenario_files() { echo "$CIQKIT_HOME/scenarios/default.scenarios" ${CIQKIT_SCENARIOS:+$CIQKIT_SCENARIOS} "$CIQKIT_PROJECT/scenarios.local"; }
+# Emit candidate scenario files, one per line (space-safe for CIQKIT_HOME/PROJECT).
+_scenario_files() {
+    printf '%s\n' "$CIQKIT_HOME/scenarios/default.scenarios"
+    # CIQKIT_SCENARIOS is a documented space-separated list of extra files.
+    local extra
+    for extra in ${CIQKIT_SCENARIOS:-}; do printf '%s\n' "$extra"; done
+    printf '%s\n' "$CIQKIT_PROJECT/scenarios.local"
+}
 _scenario_line() {  # $1 = name -> echoes the definition (last match wins)
     local name="$1" f line def=""
-    for f in $(_scenario_files); do
+    while IFS= read -r f; do
         [[ -f "$f" ]] || continue
         line="$(grep -E "^[[:space:]]*$name[[:space:]]*:" "$f" | tail -1 || true)"
         [[ -n "$line" ]] && def="${line#*:}"
-    done
+    done < <(_scenario_files)
     echo "$def"
 }
 # Apply a scenario's state WITHOUT screenshotting. Returns non-zero on unknown name.
@@ -254,7 +271,11 @@ _apply_scenario() {
 cmd_scenario() {
     local name="${1:?usage: scenario <name>|list}"
     if [[ "$name" == "list" ]]; then
-        local f; for f in $(_scenario_files); do [[ -f "$f" ]] && grep -E "^[[:space:]]*[a-zA-Z0-9_-]+[[:space:]]*:" "$f"; done | sed -E 's/:.*//; s/ //g' | sort -u | tr '\n' ' '; echo
+        local f
+        while IFS= read -r f; do
+            [[ -f "$f" ]] && grep -E "^[[:space:]]*[a-zA-Z0-9_-]+[[:space:]]*:" "$f" || true
+        done < <(_scenario_files) | sed -E 's/:.*//; s/ //g' | sort -u | tr '\n' ' '
+        echo
         return
     fi
     _apply_scenario "$name" || die "unknown scenario '$name' (scenario list)"
