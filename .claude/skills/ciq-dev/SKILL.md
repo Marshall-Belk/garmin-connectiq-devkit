@@ -32,6 +32,9 @@ as escape hatches.)
 - **Set up / fix the environment** → skill **`ciq-setup`**.
 - **Prepare for the Store** → [`docs/PUBLISHING.md`](../../../docs/PUBLISHING.md)
   (`check.sh` gate + the manual checklist: minimal permissions, assets, on-device soak).
+- **Language + platform best practices** (typing, null/`has`, memory, power, AOD,
+  resolution independence, localization) → [`docs/BEST_PRACTICES.md`](../../../docs/BEST_PRACTICES.md).
+  Read it before writing non-trivial Monkey C.
 - **Official APIs, device capabilities, design/UX & watch-face guidelines** →
   [`docs/REFERENCES.md`](../../../docs/REFERENCES.md). Consult these for anything
   version-specific rather than guessing.

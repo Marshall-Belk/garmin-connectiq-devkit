@@ -100,7 +100,7 @@ lib/        common.sh — config + SDK/Java env resolution + strictness defaults
 scenarios/  default.scenarios — named device-state configs
 examples/   runnable example scripts
 templates/  ciqkit.conf / scenarios.local templates
-docs/       INSTALL · SIMULATOR_CONTROL · TESTING · SCREENSHOTS · PUBLISHING · REFERENCES
+docs/       INSTALL · BEST_PRACTICES · SIMULATOR_CONTROL · TESTING · SCREENSHOTS · PUBLISHING · REFERENCES
 .claude/skills/  ciq-dev · ciq-setup · ciq-sim-control (agent skills)
 AGENTS.md   agent guide   ·   CONTRIBUTING.md   golden rule + checklist
 ```

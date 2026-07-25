@@ -40,7 +40,7 @@ _push_app() {  # $1 = device
     local device; device="$(ciq_device "${1:-}")"
     ciq_load_sdk
     local prg; prg="$(ciq_prg "$device")"
-    [[ -f "$prg" ]] || die "no build for $device at $prg — run scripts/build.sh $device"
+    [[ -f "$prg" ]] || "$HERE/build.sh" "$device" >/dev/null
     monkeydo "$prg" "$device" -a "$(ciq_settings_json "$device"):$(ciq_settings_dest "$device")" >/dev/null 2>&1 &
     sleep 5
 }
@@ -102,10 +102,14 @@ cmd_set() {  # [--device D] [--no-shot] key=val ...
     for p in "${pairs[@]}"; do _ini_patch "${p%%=*}" "${p#*=}"; done
     ciq_start_sim
     _push_app "$device"
-    [[ $shot -eq 1 ]] && cmd_shot
+    if [[ $shot -eq 1 ]]; then cmd_shot; fi
 }
 
-cmd_battery()    { [[ $# -ge 1 ]] || die "usage: battery <pct> [on|off]"; local a="battery=$1"; shift; [[ -n "${1:-}" ]] && cmd_set "$a" "charging=$1" || cmd_set "$a"; }
+cmd_battery() {
+    [[ $# -ge 1 ]] || die "usage: battery <pct> [on|off]"
+    local a="battery=$1"; shift
+    if [[ -n "${1:-}" ]]; then cmd_set "$a" "charging=$1"; else cmd_set "$a"; fi
+}
 cmd_dnd()        { cmd_set "dnd=${1:?usage: dnd on|off}"; }
 cmd_sleepmode()  { cmd_set "sleep=${1:?usage: sleep on|off}"; }
 cmd_notify()     { cmd_set "notify=${1:?usage: notify <count>}"; }
@@ -227,15 +231,11 @@ _scenario_line() {  # $1 = name -> echoes the definition (last match wins)
     done
     echo "$def"
 }
-cmd_scenario() {
-    local name="${1:?usage: scenario <name>|list}"
-    if [[ "$name" == "list" ]]; then
-        local f; for f in $(_scenario_files); do [[ -f "$f" ]] && grep -E "^[[:space:]]*[a-zA-Z0-9_-]+[[:space:]]*:" "$f"; done | sed -E 's/:.*//; s/ //g' | sort -u | tr '\n' ' '; echo
-        return
-    fi
-    local def; def="$(_scenario_line "$name")"
-    [[ -n "$def" ]] || die "unknown scenario '$name' (scenario list)"
-    # def is a token list, e.g.  battery=25 charging=on   OR   ui:weather --avail on --cond Rain
+# Apply a scenario's state WITHOUT screenshotting. Returns non-zero on unknown name.
+_apply_scenario() {
+    local name="$1" def
+    def="$(_scenario_line "$name")"
+    [[ -n "$def" ]] || { warn_line "unknown scenario '$name'"; return 1; }
     if [[ "$def" == *"ui:"* ]]; then
         require_running
         local ui="${def#*ui:}"
@@ -249,7 +249,16 @@ cmd_scenario() {
         # shellcheck disable=SC2086
         cmd_set --no-shot $def
     fi
-    sim_running && cmd_shot "$SHOT_DIR/scenario-$name.png" || true
+}
+
+cmd_scenario() {
+    local name="${1:?usage: scenario <name>|list}"
+    if [[ "$name" == "list" ]]; then
+        local f; for f in $(_scenario_files); do [[ -f "$f" ]] && grep -E "^[[:space:]]*[a-zA-Z0-9_-]+[[:space:]]*:" "$f"; done | sed -E 's/:.*//; s/ //g' | sort -u | tr '\n' ' '; echo
+        return
+    fi
+    _apply_scenario "$name" || die "unknown scenario '$name' (scenario list)"
+    if sim_running; then cmd_shot "$SHOT_DIR/scenario-$name.png"; fi
 }
 
 # gallery — run several scenarios back-to-back, screenshotting each into ONE
@@ -271,7 +280,7 @@ cmd_gallery() {
     local n
     for n in "${names[@]}"; do
         echo "gallery: $n"
-        cmd_scenario "$n" >/dev/null 2>&1 || { warn_line "scenario '$n' failed"; continue; }
+        _apply_scenario "$n" >/dev/null 2>&1 || { warn_line "scenario '$n' failed"; continue; }
         if sim_running; then
             cmd_shot "$dir/$n.png" >/dev/null || true
             printf '## %s\n\n![%s](%s.png)\n\n' "$n" "$n" "$n" >> "$index"

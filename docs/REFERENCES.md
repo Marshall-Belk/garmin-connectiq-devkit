@@ -26,8 +26,11 @@ official docs for anything version-specific (APIs, store rules, image sizes).
 
 ## In this repo
 
+- [BEST_PRACTICES.md](BEST_PRACTICES.md) — Monkey C + Connect IQ best practices (typing,
+  memory, power, AOD, resolution independence, localization).
 - [SIMULATOR_CONTROL.md](SIMULATOR_CONTROL.md) — scripted simulator control (file-based
   vs UI-only), reverse-engineered.
+- [PUBLISHING.md](PUBLISHING.md) — publish-readiness gate + manual checklist.
 - [TESTING.md](TESTING.md) — unit tests + simulator scenario testing.
 - [INSTALL.md](INSTALL.md) — environment setup.
 - [SCREENSHOTS.md](SCREENSHOTS.md) — capturing frames.

@@ -4,9 +4,17 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/../lib/common.sh"
 
-DEVICE="$(ciq_device "${1:-}")"
+# Parse args position-independently: first non-flag arg is the device.
+DEVICE_ARG=""
 RELEASE=false
-for a in "$@"; do [[ "$a" == "--release" || "$a" == "-r" ]] && RELEASE=true; done
+for a in "$@"; do
+    case "$a" in
+        --release|-r) RELEASE=true ;;
+        -*) die "unknown flag: $a" ;;
+        *) if [[ -z "$DEVICE_ARG" ]]; then DEVICE_ARG="$a"; else die "unexpected extra arg: $a"; fi ;;
+    esac
+done
+DEVICE="$(ciq_device "$DEVICE_ARG")"
 
 ciq_load_sdk
 ciq_require_key

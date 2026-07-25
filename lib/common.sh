@@ -72,8 +72,9 @@ ciq_load_sdk() {
         export PATH="$JAVA_HOME/bin:$PATH"
     elif command -v /usr/libexec/java_home >/dev/null 2>&1; then
         JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home 2>/dev/null || true)"
-        [[ -n "$JAVA_HOME" ]] && { export JAVA_HOME; export PATH="$JAVA_HOME/bin:$PATH"; }
+        if [[ -n "$JAVA_HOME" ]]; then export JAVA_HOME; export PATH="$JAVA_HOME/bin:$PATH"; fi
     fi
+    return 0
 }
 
 ciq_require_key() {
