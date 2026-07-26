@@ -109,10 +109,16 @@ Concrete bugs that are easy to introduce and easy to miss — worth a grep befor
   `native` (or `var`, `method`, …); the compiler's error points at a mismatched brace far
   away, not the real line. If a brace error makes no sense, look for a keyword used as an
   identifier.
-- **Label hourly forecast columns from each entry's `forecastTime`, not `clock.hour + i`.**
+- **Hourly forecast: know the tradeoff between `forecastTime` and `clock.hour + i`.**
   `Weather.getHourlyForecast()` entries are keyed by their own `forecastTime`, and the first
-  entry is usually the *next* top-of-hour — so `clock.hour + i` mislabels every column.
-  Use `Gregorian.info(item.forecastTime, FORMAT_SHORT).hour`.
+  entry is often the *next* top-of-hour — so labeling by `forecastTime`
+  (`Gregorian.info(item.forecastTime, FORMAT_SHORT).hour`) is the *accurate* choice. But if
+  the forecast data can be misaligned with the displayed clock (stale data, or the simulator,
+  where forecast times don't track the set clock), those labels read as confusing hours
+  unrelated to the time on screen. Clock-relative labels (`clock.hour + i`) always look right
+  next to the clock, at the cost of a possible one-hour label/temperature skew. Pick per your
+  priority — we chose clock-relative for a watch face because the confusion was worse than the
+  skew.
 - **`Float.format("%.0f")` renders `"-0"`** for values in `(-0.5, 0)`. Normalize (`if
   (s.equals("-0")) { s = "0"; }`) before display — temperatures near zero otherwise show `-0°`.
 - **Weather condition: `getCurrentConditions()` can be null or stale; forecast entries have
