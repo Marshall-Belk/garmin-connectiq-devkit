@@ -9,7 +9,7 @@
 #   UI-only:            ui:display high|aod|off
 #                       ui:weather --avail on|off --cond <Name> --temp <C>
 #
-# Run:  simctl.sh scenario <name>      |      simctl.sh gallery all
+# Run:  ciqkit sim scenario <name>      |      ciqkit sim gallery all
 
 # --- examples: tailor to what YOUR app needs to be tested against ---
 demo-hero:    battery=82 charging=off dnd=off notify=0 time=24 units=metric

@@ -18,7 +18,9 @@ developer_key*
 ciqkit.conf
 scenarios.local
 
-# macOS
+# Operating system files
+Thumbs.db
+[Dd]esktop.ini
 .DS_Store
 
 # Claude local settings

@@ -2,7 +2,7 @@
 
 This was a macOS toolkit. We will be making updates to convert all functionality to Windows. Automatically substitute macOS functions with the equivalent in Windows
 
-**garmin-connectiq-devkit** is a macOS toolkit for developing and **testing** Garmin
+**garmin-connectiq-devkit** is a Windows toolkit for developing and **testing** Garmin
 Connect IQ (Monkey C) apps: environment bootstrap, build/test/export wrappers, and —
 the core value — **deterministic, scriptable control of the Connect IQ simulator** with
 optional AI orchestration on top.
@@ -12,10 +12,10 @@ optional AI orchestration on top.
 | Task | Use |
 |------|-----|
 | Write / change Monkey C code, watch faces | skill `ciq-dev` (routes to build/test/check) |
-| Set up SDK / Java / key / extension | `scripts/setup.sh` · skill `ciq-setup` |
-| Build / test / export a project | `scripts/build.sh` · `test.sh` · `export.sh` |
-| Publish-readiness gate (strict L3 build + tests + export) | `scripts/check.sh` · [docs/PUBLISHING.md](docs/PUBLISHING.md) |
-| Drive the simulator, screenshots | `scripts/simctl.sh` · skill `ciq-sim-control` |
+| Set up SDK / Java / key / extension | `ciqkit setup` · skill `ciq-setup` |
+| Build / test / export a project | `ciqkit build` · `ciqkit test` · `ciqkit export` |
+| Publish-readiness gate (strict L3 build + tests + export) | `ciqkit check` · [docs/PUBLISHING.md](docs/PUBLISHING.md) |
+| Drive the simulator, screenshots | `ciqkit sim` · skill `ciq-sim-control` |
 | Reusable device configs | `scenarios/default.scenarios`, project `scenarios.local` |
 | Runnable examples | `examples/` |
 
@@ -29,8 +29,16 @@ control — it documents exactly what is file-controllable vs UI-only, with evid
 2. **File-based over UI.** Device state goes through `simulator.ini` (no UI). Only weather
    and display-mode/AOD need UI automation — proven, not a shortcut.
 3. **Prove visual claims.** After a render-affecting change, screenshot and actually look.
-4. **No secrets, no hardcoded paths.** `$HOME` and `CIQKIT_*` only. Never commit keys,
+4. **No secrets, no hardcoded paths.** `$HOME`, `$env:APPDATA` and `CIQKIT_*` only. Never commit keys,
    `bin/`, screenshots, or a real `ciqkit.conf`.
+
+## Windows notes
+
+- Scripts are PowerShell and must run on **Windows PowerShell 5.1**: plain ASCII source, no
+  `&&`, `??` or ternaries. Run them through `ciqkit`, which handles the execution policy.
+- SDK tools are `.bat` files, and `monkeydo.bat` takes `/t` and `/a`, not `-t` and `-a`.
+- Menus and dialogs go through `lib/simui.ps1` (Win32 messages). Don't add mouse or
+  keyboard simulation: it needs window focus and breaks when someone uses the PC.
 
 ## The golden rule
 

@@ -8,14 +8,16 @@ Two complementary layers: **unit tests** (fast, headless, deterministic) and
 Connect IQ supports a `(:test)` annotation; test code is excluded from production builds.
 The toolkit builds and runs them:
 
-```sh
-scripts/test.sh                 # default device
-scripts/test.sh venu445mm       # specific device
-scripts/test.sh venu445mm myTestName
+```powershell
+ciqkit test                 # default device
+ciqkit test venu445mm       # specific device
+ciqkit test venu445mm myTestName
 ```
 
-A pass looks like `PASSED (passed=N, failed=0, errors=0)`. (SDK 9.2's `monkeydo` can exit
-non-zero even on a passing suite, so `test.sh` trusts that summary line.)
+A pass looks like `PASSED (passed=N, failed=0, errors=0)`; Garmin's docs also show
+`PASSED (failures=0, errors=0)`. (`monkeydo` can exit non-zero even on a passing suite, so
+`ciqkit test` trusts that summary line. No summary counts as a failure, and so does a run that
+takes longer than `CIQKIT_TEST_TIMEOUT` seconds, 300 by default.)
 
 Put pure, deterministic helpers behind `(:test)` and assert on them: number formatting,
 unit conversions, clamping, hour/label math, geometry, hit-testing. **Anything you can
@@ -31,10 +33,10 @@ path instead of toggling display mode in the simulator.
 
 Decide which device states exercise your change, then reproduce them deterministically:
 
-```sh
-scripts/simctl.sh reload                       # get your latest build in the sim
-scripts/simctl.sh set battery=8 charging=off   # reproduce a state (file-based)
-scripts/simctl.sh shot bin/screenshots/low.png # capture, then look at it
+```powershell
+ciqkit sim reload                       # get your latest build in the sim
+ciqkit sim set battery=8 charging=off   # reproduce a state (file-based)
+ciqkit sim shot bin/screenshots/low.png # capture, then look at it
 ```
 
 ### Reusable configs, not ad-hoc clicking
@@ -42,9 +44,9 @@ scripts/simctl.sh shot bin/screenshots/low.png # capture, then look at it
 Name the states your app cares about in `scenarios/default.scenarios` (toolkit) or a
 project `scenarios.local`, then:
 
-```sh
-scripts/simctl.sh scenario low-battery
-scripts/simctl.sh gallery all      # every scenario -> one folder + index.md
+```powershell
+ciqkit sim scenario low-battery
+ciqkit sim gallery all      # every scenario -> one folder + index.md
 ```
 
 `gallery` is your regression eyeball: run it before and after a change and diff the
@@ -54,11 +56,11 @@ folders.
 
 | You changed… | Test with |
 |--------------|-----------|
-| A pure function / formatter / math | unit test (`test.sh`) |
-| Draw code / layout / colors | `simctl set …` + `shot`, or a mock-`Dc` unit test |
-| Battery / charging / DND / notifications / units / time | `simctl set …` (file-based) |
-| Weather rendering | `simctl weather …` `[UI]` |
-| AOD / always-on rendering | mock-`Dc` unit test (headless) **or** `simctl display aod` `[UI]` |
+| A pure function / formatter / math | unit test (`ciqkit test`) |
+| Draw code / layout / colors | `ciqkit sim set …` + `shot`, or a mock-`Dc` unit test |
+| Battery / charging / DND / notifications / units / time | `ciqkit sim set …` (file-based) |
+| Weather rendering | `ciqkit sim weather …` `[UI]` |
+| AOD / always-on rendering | mock-`Dc` unit test (headless) **or** `ciqkit sim display aod` `[UI]` |
 
 ## Deciding coverage as an agent
 

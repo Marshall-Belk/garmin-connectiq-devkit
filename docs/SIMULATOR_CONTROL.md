@@ -1,12 +1,17 @@
 # Controlling the Connect IQ simulator (scripted)
 
 How to drive the Connect IQ simulator for scenario testing **without clicking through
-the UI**, and exactly where the line is. Reverse-engineered and verified against Connect
-IQ SDK 9.2 on macOS. Tool: [`scripts/simctl.sh`](../scripts/simctl.sh).
+the UI**, and exactly where the line is. The model was reverse-engineered on macOS with
+Connect IQ SDK 9.2 by the original project. Re-tested on Windows 11
+with SDK 9.3.1 (simulated Forerunner 265, 2026-12-29): `launch`, `reload`, `shot`, `display`,
+`weather`, `scenario`, `gallery`, and the `set` keys battery, charging, days, dnd, notify, alarms,
+sleep, time, units and colorshift. Not re-tested there: the `set` keys training, wifi, ble and
+fontscale, pushing an app's settings JSON, and the persistence findings below. Tool:
+[`scripts/simctl.ps1`](../scripts/simctl.ps1), run as `ciqkit sim`.
 
 ## TL;DR
 
-- `scripts/simctl.sh set battery=15 charging=on dnd=on notify=3` — deterministic,
+- `ciqkit sim set battery=15 charging=on dnd=on notify=3` — deterministic,
   file-based, no UI. Covers most device state.
 - Only **weather** and **display-mode/AOD** need UI automation. Nothing else does.
 
@@ -14,14 +19,14 @@ IQ SDK 9.2 on macOS. Tool: [`scripts/simctl.sh`](../scripts/simctl.sh).
 
 ### 1. `simulator.ini` — file-based, deterministic (preferred)
 
-`~/Library/Application Support/Garmin/ConnectIQ/simulator.ini` is plain `key=value`
+`%APPDATA%\Garmin\ConnectIQ\simulator.ini` is plain `key=value`
 device state. The simulator **reads it at process startup** and **rewrites it on
 change / exit**. Consequences:
 
 - Editing it while the sim runs does nothing live, and gets clobbered on the next exit.
 - A `monkeydo` app reload does **not** re-read it.
 - The reliable apply is therefore: **stop the sim → patch the ini → relaunch**.
-  `simctl` does exactly this (a hard `pkill`, so no flush fights the edit).
+  `ciqkit sim` does exactly this (a hard `Stop-Process -Force`, so no flush fights the edit).
 
 Verified keys and value encodings:
 
@@ -42,18 +47,20 @@ Verified keys and value encodings:
 | `fontScale` | font scaling | float (device min–max) |
 
 Some keys (`DoNotDisturb`, `NotificationCount`, `colorMode`, `CalendarEventTime`) are
-written **lazily** — they only appear after the feature is touched once. `simctl`
+written **lazily** — they only appear after the feature is touched once. `ciqkit sim`
 appends them if missing.
 
 ### 2. App settings JSON — file-based, no UI
 
 Your app's own properties (e.g. from `resources/settings/`) are pushed with
-`monkeydo -a <src>:GARMIN/Settings/<PRG_UPPER>-settings.json`. Applied on load, no UI.
-`simctl launch` / `reload` do this for you.
+`monkeydo.bat <prg> <device> /a <src> GARMIN/Settings/<PRG_UPPER>-settings.json`. The Windows
+script joins the two paths with `;`, because `C:\` already contains the `:` that macOS uses.
+Applied on load, no UI, and skipped for apps without settings.
+`ciqkit sim launch` / `reload` do this for you.
 
 ## What is NOT file-controllable: weather and display mode
 
-Proven, not assumed:
+Tested by the original project on macOS, not assumed:
 
 - **Behavioral round-trip:** set Weather = Thunderstorms/7° and Display = Always-On via
   the UI, quit the sim cleanly, relaunch — both revert to defaults (Partly cloudy / High
@@ -61,41 +68,45 @@ Proven, not assumed:
 - **File instrumentation:** toggling them writes no state file. On clean quit the sim
   flushes `GARMIN/*.fit` + `GARMIN/SQL/bkd*.db` (device/activity sim state), but those do
   not carry weather or display mode, and are not read back to seed them.
-- **No `NSUserDefaults`/plist state:** the sim's preferences plist holds only window
-  geometry.
 - **No SDK command:** the sim ↔ `shell`/`monkeydo` link is Protocol Buffers over TCP
   `127.0.0.1:1234`, but `monkeybrains.jar` / `era.jar` expose no `SetWeather`/`SetBattery`
   message — the socket is for app load / debug / file-push only. Weather lives entirely
   inside the native `simulator` binary (`Toybox_Weather_get*`), settable only through the
   Set Weather dialog.
 
-So weather and display mode require **UI automation** (AppleScript / System Events).
-`simctl display` and `simctl weather` do this and are marked `[UI]`. They need macOS
-Accessibility permission for the terminal and briefly focus the sim window.
+So weather and display mode require **UI automation**. `ciqkit sim display` and
+`ciqkit sim weather` do this and are marked `[UI]`. On Windows it means finding the menu item or
+dialog control and sending it the same message a click would (`WM_COMMAND`, `BM_CLICK`,
+`WM_SETTEXT`; see [`lib/simui.ps1`](../lib/simui.ps1)). No special permission is needed, and the
+simulator window doesn't have to be in front.
+
+`ciqkit sim weather` also restarts the app, because apps often cache weather and would keep
+drawing the old conditions. Weather survives that restart; display mode doesn't, so run
+`ciqkit sim display` **after** `ciqkit sim weather`.
 
 **Headless AOD alternative:** exercise the AOD renderer in a unit test with a mock `Dc`
 instead of toggling display mode in the sim.
 
 ## Screenshots
 
-`File → Save Screen Capture` writes a face-only PNG (no device chrome). `simctl shot`
-drives that menu + save dialog. It is UI automation but needs no Screen Recording
-permission. (`/usr/bin/screencapture` is an alternative but requires granting the
-terminal Screen Recording permission.)
+`File → Save Screen Capture` writes a face-only PNG (no device chrome). `ciqkit sim shot`
+drives that menu + save dialog with the same window messages. It reads the simulator's own
+picture, so other windows covering the simulator don't affect it.
 
 ## Gotchas
 
 - Each file-based change costs one sim relaunch (~8–10 s). Batch with a single
-  `simctl set a=… b=… c=…` instead of chaining commands.
+  `ciqkit sim set a=… b=… c=…` instead of chaining commands.
 - After a test build, a leftover test PRG can confuse settings lookup — relaunch.
-- UI-automation commands fail if a modal dialog is already open; `simctl` closes the
+- UI-automation commands fail if a modal dialog is already open; `ciqkit sim` closes the
   dialogs it opens, but a hand-left-open one must be dismissed first.
 
 ## How this was determined (so you can re-verify on a new SDK)
 
-1. Snapshot file mtimes under `~/Library/Application Support/Garmin`, the temp virtual
-   `GARMIN` FS (`$TMPDIR/com.garmin.connectiq`), and the cache dir.
-2. Toggle a setting; `find <roots> -newer <marker>` to see its file footprint.
+1. Note the time (`$t = Get-Date`). The places to watch are `%APPDATA%\Garmin` and the
+   simulator's temporary `GARMIN` folder under `%TEMP%`.
+2. Toggle a setting, then list what changed:
+   `Get-ChildItem $env:APPDATA\Garmin, $env:TEMP -Recurse -File | Where-Object LastWriteTime -gt $t`
 3. For "does it persist", set via UI → quit the sim → relaunch → read the value back.
-4. For "is there a command", inspect `monkeybrains.jar`/`era.jar` classes and `strings`
-   the native `simulator` binary.
+4. For "is there a command", inspect `monkeybrains.jar`/`era.jar` classes and search
+   the native `simulator.exe` for readable text (e.g. Sysinternals `strings.exe`).

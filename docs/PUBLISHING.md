@@ -13,14 +13,14 @@ build, not months later.
 
 Run the full gate any time:
 
-```sh
-scripts/check.sh
+```powershell
+ciqkit check
 ```
 
 It fails on the first problem and covers:
 
 1. **Strict RELEASE build for every device** in `CIQKIT_DEVICES` (type-check L3 + warnings).
-2. **Unit tests** — must report `failed=0, errors=0`.
+2. **Unit tests** — must report no failures and no errors.
 3. **Store package export** — produces `bin/<App>.iq`.
 
 Tune strictness via env if ever needed (defaults are the strict values):
@@ -28,11 +28,11 @@ Tune strictness via env if ever needed (defaults are the strict values):
 
 ## Still your responsibility (not automatable)
 
-`check.sh` gets the code publish-clean; these remain manual:
+`ciqkit check` gets the code publish-clean; these remain manual:
 
 - **Minimal permissions.** Only request what you use (`manifest.xml`). Extra permissions
   slow review and deter installs.
-- **Store assets.** App icon, screenshots (use `examples/store-screenshots.sh`), a clear
+- **Store assets.** App icon, screenshots (use `examples/store-screenshots.ps1`), a clear
   description, and category. Check current image size/format rules in the Garmin docs.
 - **Localization.** Keep string IDs in parity across every `resources*/strings`.
 - **On-device soak.** Sideload the release build to real hardware and wear it — the
@@ -42,19 +42,19 @@ Tune strictness via env if ever needed (defaults are the strict values):
 
 ## Suggested workflow
 
-```sh
+```powershell
 # during development
-scripts/build.sh            # strict build (fast feedback on types)
-scripts/test.sh
+ciqkit build            # strict build (fast feedback on types)
+ciqkit test
 
 # before every submission
-scripts/check.sh            # the gate
-examples/store-screenshots.sh
+ciqkit check            # the gate
+powershell -ExecutionPolicy Bypass -File <toolkit>\examples\store-screenshots.ps1
 # then: on-device soak, bump version, upload the .iq
 ```
 
 ## CI note
 
-`check.sh` is CI-friendly (it exits non-zero on failure), but the Connect IQ SDK needs a
+`ciqkit check` is CI-friendly (it exits non-zero on failure), but the Connect IQ SDK needs a
 Garmin-account download and the simulator needs a GUI session, so it runs on a
-self-hosted/interactive macOS runner rather than a stock cloud runner.
+self-hosted/interactive Windows runner rather than a stock cloud runner.

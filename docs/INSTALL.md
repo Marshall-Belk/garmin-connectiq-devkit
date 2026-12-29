@@ -1,47 +1,54 @@
-# Install — Connect IQ development on macOS
+# Install — Connect IQ development on Windows
 
 From nothing to "can build a Monkey C app and run it in the simulator." Most of this is
-automated by [`scripts/setup.sh`](../scripts/setup.sh); one step needs a Garmin login.
+automated by [`ciqkit setup`](../scripts/setup.ps1); one step needs a Garmin login.
 
 ## Prerequisites
 
-- **macOS** (Apple Silicon or Intel). Simulator control here is macOS-specific.
-- **Homebrew** — https://brew.sh (for Java; optional if you install a JDK yourself).
+- **Windows 10 or 11.** The scripts run on the built-in Windows PowerShell 5.1.
+- **winget** (included with Windows; for Java, optional if you install a JDK yourself).
+- **Git for Windows** — also supplies the `openssl` that generates a signing key.
 - A free **Garmin account** (for the SDK Manager download).
 
 ## 1. Run the bootstrapper
 
-```sh
-git clone https://github.com/bayville/garmin-connectiq-devkit
+```powershell
+git clone -b windows-update https://github.com/Marshall-Belk/garmin-connectiq-devkit
 cd garmin-connectiq-devkit
-./install.sh      # puts `ciqkit` on your PATH (~/.local/bin); re-runnable
+.\install.cmd     # puts `ciqkit` on your PATH; re-runnable, no admin rights
+# open a NEW terminal so it sees the updated PATH, then:
 ciqkit setup
 ```
 
-`./install.sh` symlinks the `ciqkit` command into `~/.local/bin` (override with
-`CIQKIT_BINDIR`). If that dir isn't on your PATH it prints the one line to add. You can skip
-it and call `./scripts/*.sh` directly, but `ciqkit` is what the skills and docs assume.
+`install.cmd` writes a small `ciqkit.cmd` launcher into `%USERPROFILE%\.local\bin` (override
+with `CIQKIT_BINDIR`) and adds that folder to your user `Path`. You can skip it and call
+`ciqkit.cmd` by its full path, but `ciqkit` is what the skills and docs assume.
+
+**Why `.cmd` launchers?** Windows blocks unsigned `.ps1` files by default. The launcher allows
+them for that one process, so you never have to loosen the policy for the whole PC.
 
 It installs/verifies:
 
-- **Java 17** (`brew install openjdk@17`) — required by `monkeyc`/`monkeydo`.
-- A **developer signing key** at `~/.garmin/keys/developer_key.der` (kept outside any
-  repo). Back this up: Garmin ties app updates to it.
+- **Java 11 or newer** — required by `monkeyc`/`monkeydo`. If it is missing, setup installs
+  Microsoft OpenJDK 17 with `winget`.
+- A **developer signing key** at `%USERPROFILE%\.garmin\keys\developer_key.der` (kept
+  outside any repo). Back this up: Garmin ties app updates to it. **Already have a key?** Copy it
+  there first, or set `CIQKIT_DEV_KEY`, so setup doesn't generate a second one.
 - The **VS Code Monkey C extension** (`garmin.monkey-c`) if the `code` CLI is present.
 
 ## 2. Install the SDK (manual — Garmin login required)
 
-The SDK cannot be scripted. When `setup.sh` says there's no active SDK:
+The SDK cannot be scripted. When `ciqkit setup` says there's no active SDK:
 
 1. Download the **Connect IQ SDK Manager**: https://developer.garmin.com/connect-iq/sdk/
 2. Run it, sign in, accept the license.
 3. Install the **latest Connect IQ SDK** and mark it **Active**.
 4. In the **Devices** tab, install every device your project's `manifest.xml` targets
    (`<iq:product id="...">`, e.g. `venu445mm`).
-5. Re-run `./scripts/setup.sh` to confirm.
+5. Re-run `ciqkit setup` to confirm.
 
 The active SDK is recorded at
-`~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`; the toolkit reads it
+`%APPDATA%\Garmin\ConnectIQ\current-sdk.cfg`; the toolkit reads it
 automatically.
 
 ## 3. Point the toolkit at your project
@@ -55,19 +62,21 @@ Two options:
 
 ## 4. Verify
 
-```sh
+```powershell
 cd <your-project>
-/path/to/garmin-connectiq-devkit/scripts/build.sh     # BUILD SUCCESSFUL
-/path/to/garmin-connectiq-devkit/scripts/test.sh      # PASSED (…errors=0)
-/path/to/garmin-connectiq-devkit/scripts/simctl.sh launch
+ciqkit build          # BUILD SUCCESSFUL
+ciqkit test           # PASSED (…errors=0)
+ciqkit sim launch
 ```
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---------|-----|
-| `no active Connect IQ SDK` | Finish step 2, mark an SDK Active, re-run `setup.sh`. |
-| `developer key not found` | Re-run `setup.sh`, or set `CIQKIT_DEV_KEY` to your `.der`. |
+| `no active Connect IQ SDK` | Finish step 2, mark an SDK Active, re-run `ciqkit setup`. |
+| `developer key not found` | Re-run `ciqkit setup`, or set `CIQKIT_DEV_KEY` to your `.der`. |
 | `no jungle at …/monkey.jungle` | Set `CIQKIT_JUNGLE` in `ciqkit.conf`. |
 | Build can't find a device | Install that device in the SDK Manager's Devices tab. |
-| `[UI]`/screenshot commands fail | Grant the terminal **Accessibility** permission. |
+| `ciqkit` is not recognized | Open a new terminal, or re-run `install.cmd`. |
+| `running scripts is disabled on this system` | Run `ciqkit` or `ciqkit.cmd`, not the `.ps1` directly. |
+| `[UI]`/screenshot commands fail | Close any open simulator dialog. If the simulator runs as administrator, so must the terminal. |
