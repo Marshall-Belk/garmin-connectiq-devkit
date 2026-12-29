@@ -1,5 +1,7 @@
 # AGENTS.md — guide for AI agents working in this repo
 
+This was a macOS toolkit. We will be making updates to convert all functionality to Windows. Automatically substitute macOS functions with the equivalent in Windows
+
 **garmin-connectiq-devkit** is a macOS toolkit for developing and **testing** Garmin
 Connect IQ (Monkey C) apps: environment bootstrap, build/test/export wrappers, and —
 the core value — **deterministic, scriptable control of the Connect IQ simulator** with
