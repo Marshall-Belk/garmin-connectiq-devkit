@@ -7,6 +7,8 @@ bin/
 
 # Screenshots produced by simctl / gallery
 screenshots/
+# Test output, when CIQKIT_TEST_DIR uses the name the docs suggest
+test-output/
 *.png.tmp
 
 # Developer keys — NEVER commit
@@ -18,7 +20,9 @@ developer_key*
 ciqkit.conf
 scenarios.local
 
-# macOS
+# Operating system files
+Thumbs.db
+[Dd]esktop.ini
 .DS_Store
 
 # Claude local settings

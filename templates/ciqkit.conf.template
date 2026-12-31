@@ -7,5 +7,7 @@
 # CIQKIT_DEVICE_DEFAULT="venu445mm"        # default = first device above
 # CIQKIT_JUNGLE="$CIQKIT_PROJECT/monkey.jungle"
 # CIQKIT_BIN="$CIQKIT_PROJECT/bin"
+# CIQKIT_TEST_DIR="$CIQKIT_PROJECT/test-output"   # test builds, results, pictures; add to .gitignore
+# CIQKIT_SHOT_DIR="$CIQKIT_PROJECT/pictures"      # default = under CIQKIT_TEST_DIR, else bin/screenshots
 # CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"
 # CIQKIT_SCENARIOS="$CIQKIT_PROJECT/my-extra.scenarios"

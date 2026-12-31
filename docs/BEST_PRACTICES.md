@@ -93,11 +93,11 @@ the official docs for anything version- or device-specific.
 
 ## Testing & shipping
 
-- Unit-test pure logic (`scripts/test.sh`); mock `Dc` for draw/AOD coverage
+- Unit-test pure logic (`ciqkit test`); mock `Dc` for draw/AOD coverage
   ([TESTING.md](TESTING.md)).
 - Reproduce device states deterministically in the simulator
   ([SIMULATOR_CONTROL.md](SIMULATOR_CONTROL.md)); screenshot visual changes.
-- Run `scripts/check.sh` (strict release build all devices + tests + `.iq`) before every
+- Run `ciqkit check` (strict release build all devices + tests + `.iq`) before every
   submission, then the manual list in [PUBLISHING.md](PUBLISHING.md) — including an
   **on-device soak** on real hardware, which the simulator can't fully replace.
 
@@ -139,6 +139,7 @@ Concrete bugs that are easy to introduce and easy to miss — worth a grep befor
 - **Centering tinted SVG icons: normalize by native size.** Icon SVGs often have different
   `width`/viewBox sizes, so a fixed pixel offset mis-centers them at different scales.
   Compute the scale from each icon's native size and center via the `AffineTransform`.
-- **Shell (toolkit scripts): `cmd && other` as the last line of a function returns non-zero
-  when the guard is false** — under `set -euo pipefail` that aborts the caller. Use an
-  explicit `if`. (Bit us in the toolkit's own scripts.)
+- **PowerShell 5.1 (toolkit scripts): `2>&1` on a program turns its stderr into errors**, and
+  under `$ErrorActionPreference = 'Stop'` the first one ends the script. `monkeyc` writes plain
+  warnings to stderr, so a good build looks like a crash. Use `Invoke-CiqTool` from
+  `lib/common.ps1`, then check `$LASTEXITCODE`.

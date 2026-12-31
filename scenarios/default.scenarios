@@ -1,13 +1,13 @@
 # default.scenarios — named simulator configurations you can run deterministically.
 #
-#   scripts/simctl.sh scenario <name>      # apply this config + screenshot
-#   scripts/simctl.sh gallery all          # run them all into one folder
+#   ciqkit sim scenario <name>      # apply this config + screenshot
+#   ciqkit sim gallery all          # run them all into one folder
 #
 # Format:  name: <tokens>
 #   File-based tokens (no UI, applied via simulator.ini + relaunch):
 #     battery=<pct> charging=on|off days=<n> dnd=on|off notify=<n> alarms=<n>
 #     sleep=on|off time=12|24 units=metric|statute colorshift=none|red|green|orange
-#   UI tokens (need Accessibility; only weather + display have no file):
+#   UI tokens (window messages; only weather + display have no file):
 #     ui:display high|aod|off
 #     ui:weather --avail on|off --cond <Name> --temp <C>
 #

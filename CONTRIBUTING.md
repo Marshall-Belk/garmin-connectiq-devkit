@@ -11,9 +11,9 @@ will confidently do the wrong thing.
 
 **Every change to script behavior MUST, in the same pull request:**
 
-1. **Update the affected skill(s).** If you touch `scripts/simctl.sh` (commands, flags,
+1. **Update the affected skill(s).** If you touch `scripts/simctl.ps1` or `lib/simui.ps1` (commands, flags,
    output, scenario format), update `.claude/skills/ciq-sim-control/SKILL.md`. If you
-   touch `scripts/setup.sh` or the install flow, update `.claude/skills/ciq-setup/SKILL.md`
+   touch `scripts/setup.ps1` or the install flow, update `.claude/skills/ciq-setup/SKILL.md`
    and `docs/INSTALL.md`.
 2. **Update the docs** that describe it (`docs/*.md`, `README.md`, `--help` text).
 3. **Verify against a real simulator.** Not a dry run — actually launch the sim, run the
@@ -27,8 +27,8 @@ A PR that changes a command without touching its skill will be rejected.
 ## Verification checklist (paste into your PR)
 
 ```
-[ ] Built a target project:            scripts/build.sh            -> BUILD SUCCESSFUL
-[ ] Ran unit tests:                    scripts/test.sh             -> PASSED (…errors=0)
+[ ] Built a target project:            ciqkit build                -> BUILD SUCCESSFUL
+[ ] Ran unit tests:                    ciqkit test                 -> PASSED (…errors=0)
 [ ] Exercised the changed command in a running simulator
 [ ] Captured a screenshot if behavior is visual
 [ ] Updated the matching skill(s) in .claude/skills/
@@ -39,14 +39,15 @@ A PR that changes a command without touching its skill will be rejected.
 ## Guardrails
 
 - **Never commit** developer keys (`*.der`/`*.pem`), build output (`bin/`, `*.prg`,
-  `*.iq`), screenshots, or a real `ciqkit.conf`. `.gitignore` covers these — keep it that
+  `*.iq`), test output, screenshots, or a real `ciqkit.conf`. `.gitignore` covers these — keep it that
   way.
-- **No hardcoded absolute paths or usernames.** Use `$HOME` and the `CIQKIT_*` variables.
+- **No hardcoded absolute paths or usernames.** Use `$HOME`, `$env:APPDATA`
+  and the `CIQKIT_*` variables.
 - **Respect the simulator control model** (`docs/SIMULATOR_CONTROL.md`): file-based state
   via `simulator.ini`; UI automation only for weather + display mode. If you discover a
   file/command path for those, document the evidence and update the doc.
-- **macOS-first.** The simulator control is macOS-specific today; keep platform
-  assumptions explicit and guarded.
+- **Windows-first.** This fork targets Windows and must keep working on the built-in Windows
+  PowerShell 5.1; keep platform assumptions explicit and guarded.
 
 ## Scope
 
