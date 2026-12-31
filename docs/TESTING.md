@@ -19,6 +19,20 @@ A pass looks like `PASSED (passed=N, failed=0, errors=0)`; Garmin's docs also sh
 `ciqkit test` trusts that summary line. No summary counts as a failure, and so does a run that
 takes longer than `CIQKIT_TEST_TIMEOUT` seconds, 300 by default.)
 
+### Where test output goes
+
+By default the test build goes to `bin/` and the results are only printed. To keep test output
+apart from your builds, set `CIQKIT_TEST_DIR` in `ciqkit.conf` and add the folder to your
+`.gitignore`:
+
+| Folder | Holds |
+|--------|-------|
+| `<dir>/builds` | Test builds, with the compiler's `gen` and `mir` files |
+| `<dir>/results` | The text of every test run, `<device>-<date>-<time>.log`, failed and timed-out runs included |
+| `<dir>/pictures` | Screenshots, unless `CIQKIT_SHOT_DIR` names another folder |
+
+A test build that doesn't compile has no run, so it leaves no log.
+
 Put pure, deterministic helpers behind `(:test)` and assert on them: number formatting,
 unit conversions, clamping, hour/label math, geometry, hit-testing. **Anything you can
 test without the screen, test here** — it's faster and needs no UI.
@@ -36,7 +50,7 @@ Decide which device states exercise your change, then reproduce them determinist
 ```powershell
 ciqkit sim reload                       # get your latest build in the sim
 ciqkit sim set battery=8 charging=off   # reproduce a state (file-based)
-ciqkit sim shot bin/screenshots/low.png # capture, then look at it
+ciqkit sim shot                         # capture (prints the path), then look at it
 ```
 
 ### Reusable configs, not ad-hoc clicking

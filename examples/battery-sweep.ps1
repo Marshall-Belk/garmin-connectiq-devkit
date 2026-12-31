@@ -9,7 +9,8 @@
 $ErrorActionPreference = 'Stop'
 $ciqkit = Join-Path (Split-Path $PSScriptRoot -Parent) 'ciqkit.cmd'
 $levels = if ($args.Count -gt 0) { $args } else { 100, 50, 20, 8 }
-$out = Join-Path $(if ($env:CIQKIT_SHOT_DIR) { $env:CIQKIT_SHOT_DIR } else { 'bin\screenshots' }) 'battery-sweep'
+. "$PSScriptRoot\..\lib\common.ps1"   # for $CIQKIT_SHOT_DIR, the project's screenshot folder
+$out = Join-Path $CIQKIT_SHOT_DIR 'battery-sweep'
 
 function Save-Frame([string]$Name, [string[]]$State) {
     & $ciqkit sim set --no-shot @State

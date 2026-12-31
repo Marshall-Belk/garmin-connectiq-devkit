@@ -12,6 +12,9 @@ ciqkit sim shot                       # -> bin/screenshots/shot-<timestamp>.png
 ciqkit sim shot bin/screenshots/x.png # explicit path
 ```
 
+Without a path, pictures go to `CIQKIT_SHOT_DIR` if it is set, else `CIQKIT_TEST_DIR/pictures`,
+else `bin/screenshots`. `scenario`, `gallery` and the example scripts follow the same rule.
+
 The path may be relative (to your CWD) or absolute. After capturing, open/READ the PNG to
 inspect it.
 

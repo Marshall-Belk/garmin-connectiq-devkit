@@ -3,7 +3,8 @@
 Runnable, copy-pasteable scripts that show how to use the toolkit. Run each from your
 Monkey C **project** directory (or set `CIQKIT_PROJECT=/path/to/project`), pointing at
 this repo's scripts. They only use documented `ciqkit` commands, so they double as
-living documentation.
+living documentation. The two that take sets of pictures save them in the project's
+[screenshot folder](../docs/SCREENSHOTS.md).
 
 | Script | What it does |
 |--------|--------------|

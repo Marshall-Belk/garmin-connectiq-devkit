@@ -19,6 +19,15 @@
 # Build output dir. Default: $PROJECT/bin
 # CIQKIT_BIN="$CIQKIT_PROJECT/bin"
 
+# One folder for everything tests produce: builds/, results/ (the text of each test run)
+# and pictures/. Add it to your .gitignore. Default: unset, so test builds and pictures
+# go to CIQKIT_BIN and test text is only printed.
+# CIQKIT_TEST_DIR="$CIQKIT_PROJECT/test-output"
+
+# Screenshot folder. Default: $CIQKIT_TEST_DIR/pictures if that is set, else
+#   $CIQKIT_BIN/screenshots
+# CIQKIT_SHOT_DIR="$CIQKIT_PROJECT/pictures"
+
 # Developer key (.der). Default: $CIQKIT_DEV_KEY / $GARMIN_DEV_KEY /
 #   ~/.garmin/keys/developer_key.der
 # CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"

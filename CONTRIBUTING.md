@@ -39,7 +39,7 @@ A PR that changes a command without touching its skill will be rejected.
 ## Guardrails
 
 - **Never commit** developer keys (`*.der`/`*.pem`), build output (`bin/`, `*.prg`,
-  `*.iq`), screenshots, or a real `ciqkit.conf`. `.gitignore` covers these — keep it that
+  `*.iq`), test output, screenshots, or a real `ciqkit.conf`. `.gitignore` covers these — keep it that
   way.
 - **No hardcoded absolute paths or usernames.** Use `$HOME`, `$env:APPDATA`
   and the `CIQKIT_*` variables.

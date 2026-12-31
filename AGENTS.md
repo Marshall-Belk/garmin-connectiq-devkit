@@ -30,7 +30,7 @@ control — it documents exactly what is file-controllable vs UI-only, with evid
    and display-mode/AOD need UI automation — proven, not a shortcut.
 3. **Prove visual claims.** After a render-affecting change, screenshot and actually look.
 4. **No secrets, no hardcoded paths.** `$HOME`, `$env:APPDATA` and `CIQKIT_*` only. Never commit keys,
-   `bin/`, screenshots, or a real `ciqkit.conf`.
+   `bin/`, test output, screenshots, or a real `ciqkit.conf`.
 
 ## Windows notes
 

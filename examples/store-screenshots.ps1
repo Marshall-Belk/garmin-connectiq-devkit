@@ -9,7 +9,8 @@
 #   powershell -ExecutionPolicy Bypass -File \path\to\garmin-connectiq-devkit\examples\store-screenshots.ps1
 $ErrorActionPreference = 'Stop'
 $ciqkit = Join-Path (Split-Path $PSScriptRoot -Parent) 'ciqkit.cmd'
-$out = Join-Path $(if ($env:CIQKIT_SHOT_DIR) { $env:CIQKIT_SHOT_DIR } else { 'bin\screenshots' }) 'store'
+. "$PSScriptRoot\..\lib\common.ps1"   # for $CIQKIT_SHOT_DIR, the project's screenshot folder
+$out = Join-Path $CIQKIT_SHOT_DIR 'store'
 
 $shots = [ordered]@{
     '01-hero'     = 'battery=78', 'charging=off', 'dnd=off', 'notify=0', 'time=24'

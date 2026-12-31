@@ -63,7 +63,12 @@ the directory name and devices are read from `manifest.xml`. To be explicit, cop
 # CIQKIT_APP="MyWatchFace"
 # CIQKIT_DEVICES="venu441mm venu445mm"
 # CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"
+# CIQKIT_TEST_DIR="$CIQKIT_PROJECT/test-output"
 ```
+
+`CIQKIT_TEST_DIR` keeps test builds, test results and screenshots in a folder of their own
+instead of `bin/`. Add that folder to your `.gitignore`. Details:
+[docs/TESTING.md](docs/TESTING.md#where-test-output-goes).
 
 ## `ciqkit sim` at a glance
 

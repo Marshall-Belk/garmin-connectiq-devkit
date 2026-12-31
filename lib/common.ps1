@@ -60,6 +60,12 @@ function Get-CiqFullPath([string]$Path) {
 # --- project settings (with defaults) ---------------------------------------
 $CIQKIT_JUNGLE = Get-CiqFullPath (Get-CiqSetting 'CIQKIT_JUNGLE' (Join-Path $CIQKIT_PROJECT 'monkey.jungle'))
 $CIQKIT_BIN = Get-CiqFullPath (Get-CiqSetting 'CIQKIT_BIN' (Join-Path $CIQKIT_PROJECT 'bin'))
+# Optional: one folder for everything tests produce (builds, results, pictures). There is no
+# default folder, because a project may not ignore a new one in Git: unset, it all stays in bin.
+$CIQKIT_TEST_DIR = Get-CiqSetting 'CIQKIT_TEST_DIR'
+if ($CIQKIT_TEST_DIR) { $CIQKIT_TEST_DIR = Get-CiqFullPath $CIQKIT_TEST_DIR }
+$defaultShots = if ($CIQKIT_TEST_DIR) { Join-Path $CIQKIT_TEST_DIR 'pictures' } else { Join-Path $CIQKIT_BIN 'screenshots' }
+$CIQKIT_SHOT_DIR = Get-CiqFullPath (Get-CiqSetting 'CIQKIT_SHOT_DIR' $defaultShots)
 # App/PRG basename. Default: the target project's directory name.
 $CIQKIT_APP = Get-CiqSetting 'CIQKIT_APP' (Split-Path $CIQKIT_PROJECT -Leaf)
 

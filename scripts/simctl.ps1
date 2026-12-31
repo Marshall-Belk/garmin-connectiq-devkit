@@ -14,7 +14,7 @@
 . "$PSScriptRoot\..\lib\common.ps1"
 
 $SimIni = Join-Path $CiqGarminDir 'simulator.ini'
-$ShotDir = Get-CiqFullPath (Get-CiqSetting 'CIQKIT_SHOT_DIR' (Join-Path $CIQKIT_BIN 'screenshots'))
+$ShotDir = $CIQKIT_SHOT_DIR
 
 function Assert-Running { if (-not (Test-CiqSimRunning)) { Die 'simulator not running - ciqkit sim launch' } }
 function Write-WarnLine([string]$Text) { [Console]::Error.WriteLine("  ! $Text") }
@@ -303,7 +303,7 @@ File-based state (no UI; stop -> patch simulator.ini -> relaunch):
 UI automation (these have no file; uses window messages, no focus needed):
   display high|aod|off        [UI]
   weather [--avail on|off] [--cond NAME] [--temp C]   [UI] restarts the app; run before display
-  shot [path]                 [UI]
+  shot [path]                 [UI] default folder: $ShotDir
 
 Scenarios & tests:
   scenario <name> | list      (from scenarios/*.scenarios + project scenarios.local)
