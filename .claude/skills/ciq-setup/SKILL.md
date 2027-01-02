@@ -6,9 +6,9 @@ description: Bootstrap a Garmin Connect IQ / Monkey C development environment on
 # Set up Connect IQ development (garmin-connectiq-devkit)
 
 > **This skill drives the garmin-connectiq-devkit toolkit.** Get it once:
-> `git clone -b windows-update https://github.com/Marshall-Belk/garmin-connectiq-devkit`, then run
+> `git clone https://github.com/Marshall-Belk/garmin-connectiq-devkit`, then run
 > `install.cmd` in that folder and open a new terminal. That puts the `ciqkit` command on your PATH. Full detail:
-> [INSTALL.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/windows-update/docs/INSTALL.md).
+> [INSTALL.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/main/docs/INSTALL.md).
 
 Goal: get a machine from nothing to "can build a Monkey C app and run it in the simulator".
 
@@ -44,7 +44,7 @@ Do NOT ask the user for Garmin credentials or try to automate the login.
 
 Each Monkey C project needs a `ciqkit.conf` (copy the toolkit's `ciqkit.conf.example`) — or
 rely on auto-detection (app name = dir name, devices parsed from `manifest.xml`). See
-[README.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/windows-update/README.md).
+[README.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/main/README.md).
 
 ## Verify it works
 
@@ -59,10 +59,10 @@ ciqkit check          # publish-readiness gate (strict L3)
 Builds/tests/export use **strict type-check level 3 + warnings** by default, so a project
 stays publish-ready from the start. `ciqkit check` runs the full gate (strict release build
 for all devices → tests → `.iq` export). See
-[PUBLISHING.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/windows-update/docs/PUBLISHING.md).
+[PUBLISHING.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/main/docs/PUBLISHING.md).
 
 ## Governance (do not skip)
 
 If you change `scripts/setup.ps1` or the install flow, update this skill and `docs/INSTALL.md`
 in the same change and re-verify on a real machine. See
-[CONTRIBUTING.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/windows-update/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/Marshall-Belk/garmin-connectiq-devkit/blob/main/CONTRIBUTING.md).

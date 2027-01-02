@@ -13,6 +13,8 @@
 # Usage: ciqkit sim <command> [args]   (no args = help)
 . "$PSScriptRoot\..\lib\common.ps1"
 
+if ($CIQKIT_WAIT -notin 'fixed', 'ready') { Die "CIQKIT_WAIT must be fixed or ready, not '$CIQKIT_WAIT'" }
+
 $SimIni = Join-Path $CiqGarminDir 'simulator.ini'
 $ShotDir = $CIQKIT_SHOT_DIR
 
@@ -40,9 +42,15 @@ function Push-App([string]$Device) {
         $name = [IO.Path]::GetFileNameWithoutExtension($prg).ToUpperInvariant()
         $runArgs += '/a', (Format-CiqArg $settings), "GARMIN/Settings/$name-settings.json"
     }
+    $ready = $CIQKIT_WAIT -eq 'ready'
+    if ($ready) {
+        . "$PSScriptRoot\..\lib\simui.ps1"
+        $empty = Stop-SimApp
+        $before = Get-SimAppTime
+    }
     # monkeydo stays alive to stream the app's log, so run it hidden in the background.
     Start-Process -FilePath (Join-Path $CiqSdkBin 'monkeydo.bat') -ArgumentList $runArgs -WindowStyle Hidden
-    Start-Sleep -Seconds 5
+    if ($ready) { Wait-SimApp $before $empty } else { Start-Sleep -Seconds 5 }
 }
 
 function Invoke-Launch([string]$Device) {
@@ -52,10 +60,12 @@ function Invoke-Launch([string]$Device) {
     Push-App $Device
     Write-Host "launched $Device"
 }
-function Invoke-Reload([string]$Device) {
+function Invoke-Reload([string[]]$Rest) {  # [device] [--no-build]
     Assert-Running
-    $Device = Get-CiqDevice $Device
-    Invoke-Build $Device
+    $build = $Rest -notcontains '--no-build'
+    $Device = Get-CiqDevice "$(@($Rest | Where-Object { $_ -ne '--no-build' })[0])"
+    if ($build) { Invoke-Build $Device }
+    elseif (-not (Test-Path -LiteralPath (Get-CiqPrg $Device))) { Die "no build of $Device to reload: $(Get-CiqPrg $Device)" }
     Push-App $Device
     Write-Host 'reloaded app'
 }
@@ -111,12 +121,13 @@ function ConvertTo-IniEntry([string]$Token) {  # 'battery=15' -> 'BatteryLevel',
     Die "unknown state key '$k'"
 }
 
-function Invoke-Set([string[]]$Tokens) {  # [--device D] [--no-shot] key=val ...
-    $device = ''; $shot = $true; $pairs = [ordered]@{}; $given = @()
+function Invoke-Set([string[]]$Tokens) {  # [--device D] [--no-shot] [--no-app] key=val ...
+    $device = ''; $shot = $true; $app = $true; $pairs = [ordered]@{}; $given = @()
     for ($i = 0; $i -lt $Tokens.Count; $i++) {
         $t = $Tokens[$i]
         if ($t -eq '--device') { $i++; $device = $Tokens[$i] }
         elseif ($t -eq '--no-shot') { $shot = $false }
+        elseif ($t -eq '--no-app') { $app = $false; $shot = $false }
         elseif ($t.Contains('=')) { $key, $value = ConvertTo-IniEntry $t; $pairs[$key] = $value; $given += $t }
         else { Die "set: bad arg '$t'" }
     }
@@ -128,7 +139,7 @@ function Invoke-Set([string[]]$Tokens) {  # [--device D] [--no-shot] key=val ...
     Stop-CiqSim
     Set-IniValues $pairs
     Start-CiqSim
-    Push-App $device
+    if ($app) { Push-App $device }
     if ($shot) { Invoke-Shot }
 }
 
@@ -180,14 +191,15 @@ function Invoke-Display([string]$Mode) {  # [UI] high|aod|off
     Write-Host "[UI] display: $Mode"
 }
 
-function Invoke-Weather([string[]]$Rest) {  # [UI] [--avail on|off] [--cond NAME] [--temp C]
+function Invoke-Weather([string[]]$Rest) {  # [UI] [--device D] [--avail on|off] [--cond NAME] [--temp C]
     Assert-Running
     . "$PSScriptRoot\..\lib\simui.ps1"
-    $avail = ''; $cond = ''; $temp = ''
+    $avail = ''; $cond = ''; $temp = ''; $device = ''
     for ($i = 0; $i -lt $Rest.Count; $i += 2) {
         if ($i + 1 -ge $Rest.Count) { Die "weather: $($Rest[$i]) needs a value" }
         switch ($Rest[$i]) {
             '--avail' { $avail = $Rest[$i + 1]; $null = ConvertTo-Bit $avail }
+            '--device' { $device = $Rest[$i + 1] }
             '--cond'  { $cond = $Rest[$i + 1] }
             '--temp'  { $temp = ConvertTo-Number 'temp' $Rest[$i + 1] }
             default   { Die "weather: unknown arg $($Rest[$i])" }
@@ -198,8 +210,7 @@ function Invoke-Weather([string[]]$Rest) {  # [UI] [--avail on|off] [--cond NAME
     Set-SimWeather $avail $cond $temp
     # Apps often cache weather, so a running one may keep drawing the old conditions.
     # Weather survives an app restart (display mode doesn't: set that afterwards).
-    $device = ''
-    if (Test-Path -LiteralPath $SimIni) {
+    if (-not $device -and (Test-Path -LiteralPath $SimIni)) {
         foreach ($line in [IO.File]::ReadAllLines($SimIni)) { if ($line -match '^LastUsedDevice=(.+)$') { $device = $Matches[1].Trim() } }
     }
     if ($device -and (Test-Path -LiteralPath (Get-CiqPrg $device))) { Push-App $device }
@@ -289,10 +300,12 @@ ciqkit sim - control the Connect IQ simulator (file-first).
 Project: $CIQKIT_APP   devices: $devices
 
 Lifecycle:
-  launch [device] | reload [device] | stop | running
+  launch [device] | reload [device] [--no-build] | stop | running
+      --no-build  load the build that is there, without compiling again
 
 File-based state (no UI; stop -> patch simulator.ini -> relaunch):
-  set [--device D] [--no-shot] key=val ...
+  set [--device D] [--no-shot] [--no-app] key=val ...
+      --no-app  don't load the app, because the next command does (weather, reload)
       battery=<pct> charging=on|off days=<n> dnd=on|off notify=<n> alarms=<n>
       sleep=on|off time=12|24 units=metric|statute colorshift=none|red|green|orange
       training=<n> wifi=<n> ble=<n> fontscale=<x>
@@ -302,7 +315,8 @@ File-based state (no UI; stop -> patch simulator.ini -> relaunch):
 
 UI automation (these have no file; uses window messages, no focus needed):
   display high|aod|off        [UI]
-  weather [--avail on|off] [--cond NAME] [--temp C]   [UI] restarts the app; run before display
+  weather [--device D] [--avail on|off] [--cond NAME] [--temp C]
+                              [UI] restarts the app; run before display
   shot [path]                 [UI] default folder: $ShotDir
 
 Scenarios & tests:
@@ -323,7 +337,7 @@ $first = if ($rest.Count -gt 0) { $rest[0] } else { '' }
 
 switch ($cmd) {
     'launch'   { Invoke-Launch $first }
-    'reload'   { Invoke-Reload $first }
+    'reload'   { Invoke-Reload $rest }
     'stop'     { Stop-CiqSim }
     'running'  { if (Test-CiqSimRunning) { Write-Output 'running' } else { Write-Output 'not running'; exit 1 } }
     'set'      { Invoke-Set $rest }

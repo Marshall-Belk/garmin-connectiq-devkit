@@ -28,6 +28,11 @@
 #   $CIQKIT_BIN/screenshots
 # CIQKIT_SHOT_DIR="$CIQKIT_PROJECT/pictures"
 
+# How ciqkit sim waits for the simulator. fixed (default): the same number of seconds each
+# time. ready: go on as soon as the app is on the screen, and fail if it never appears.
+# Details: docs/SIMULATOR_CONTROL.md, "Waiting for the simulator".
+# CIQKIT_WAIT="ready"
+
 # Developer key (.der). Default: $CIQKIT_DEV_KEY / $GARMIN_DEV_KEY /
 #   ~/.garmin/keys/developer_key.der
 # CIQKIT_DEV_KEY="$HOME/.garmin/keys/developer_key.der"

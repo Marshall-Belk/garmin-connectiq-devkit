@@ -88,6 +88,10 @@ $CIQKIT_DEV_KEY = Get-CiqFullPath (Get-CiqSetting 'CIQKIT_DEV_KEY' $defaultKey)
 $CIQKIT_TYPECHECK = Get-CiqSetting 'CIQKIT_TYPECHECK' '3'
 $CIQKIT_WARN = Get-CiqSetting 'CIQKIT_WARN' 'on'
 
+# How to wait for the simulator. 'fixed' waits the same number of seconds every time. 'ready'
+# goes on as soon as the app is on the screen, and fails if it never gets there.
+$CIQKIT_WAIT = Get-CiqSetting 'CIQKIT_WAIT' 'fixed'
+
 function Get-CiqStrictFlags {
     $flags = @('-l', $CIQKIT_TYPECHECK)
     if ($CIQKIT_WARN -eq 'on') { $flags += '-w' }
@@ -142,12 +146,26 @@ function Get-CiqSimProcess {
 }
 function Test-CiqSimRunning { return (Get-CiqSimProcess).Count -gt 0 }
 
+# The simulator takes apps on the first free one of these ports.
+function Get-CiqSimPorts {
+    return @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() |
+        Where-Object { $_.Port -ge 1234 -and $_.Port -le 1238 } | ForEach-Object { $_.Port } | Select-Object -Unique)
+}
+
 function Start-CiqSim {
     Import-CiqSdk
     if (Test-CiqSimRunning) { return }
+    $before = @(Get-CiqSimPorts)
     Start-Process -FilePath (Join-Path $CiqSdkBin 'simulator.exe') -WorkingDirectory $CiqSdkBin
     for ($i = 0; $i -lt 60; $i++) {
-        if (Get-CiqSimProcess | Where-Object { $_.MainWindowHandle -ne 0 }) { Start-Sleep -Seconds 3; return }
+        if (Get-CiqSimProcess | Where-Object { $_.MainWindowHandle -ne 0 }) {
+            # It can take an app once it listens on a new port. Without that sign, 3 seconds.
+            for ($j = 0; $j -lt 30; $j++) {
+                if ($CIQKIT_WAIT -eq 'ready' -and (Get-CiqSimPorts | Where-Object { $_ -notin $before })) { return }
+                Start-Sleep -Milliseconds 100
+            }
+            return
+        }
         Start-Sleep -Milliseconds 500
     }
     Die 'simulator did not start'
