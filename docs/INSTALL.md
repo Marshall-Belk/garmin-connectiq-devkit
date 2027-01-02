@@ -13,7 +13,7 @@ automated by [`ciqkit setup`](../scripts/setup.ps1); one step needs a Garmin log
 ## 1. Run the bootstrapper
 
 ```powershell
-git clone -b windows-update https://github.com/Marshall-Belk/garmin-connectiq-devkit
+git clone https://github.com/Marshall-Belk/garmin-connectiq-devkit
 cd garmin-connectiq-devkit
 .\install.cmd     # puts `ciqkit` on your PATH; re-runnable, no admin rights
 # open a NEW terminal so it sees the updated PATH, then:

@@ -6,9 +6,11 @@
 # Dot-source after common.ps1.
 
 if (-not ('CiqWin' -as [type])) {
-    Add-Type -TypeDefinition @'
+    Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -69,6 +71,28 @@ public static class CiqWin {
     }
     public static string MenuText(IntPtr m, int pos) {
         var s = new StringBuilder(256); GetMenuString(m, (uint)pos, s, 256, 0x400); return s.ToString();
+    }
+    [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect r);
+    struct Rect { public int Left, Top, Right, Bottom; }
+    // A short code for what a window shows, also when other windows cover it. The same code
+    // means the same picture. Empty if it can't be read, as when the window is minimized.
+    public static string Look(IntPtr h) {
+        Rect r;
+        if (!GetWindowRect(h, out r) || r.Right - r.Left < 200 || r.Bottom - r.Top < 200) return "";
+        using (var b = new Bitmap(r.Right - r.Left, r.Bottom - r.Top, PixelFormat.Format32bppRgb)) {
+            using (var g = Graphics.FromImage(b)) {
+                IntPtr dc = g.GetHdc();
+                bool ok = PrintWindow(h, dc, 2);
+                g.ReleaseHdc(dc);
+                if (!ok) return "";
+            }
+            var d = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadOnly, b.PixelFormat);
+            var bytes = new byte[d.Stride * d.Height];
+            Marshal.Copy(d.Scan0, bytes, 0, bytes.Length);
+            b.UnlockBits(d);
+            using (var md5 = System.Security.Cryptography.MD5.Create()) return Convert.ToBase64String(md5.ComputeHash(bytes));
+        }
     }
     // Tell a control's parent that the control changed, as a real click would.
     public static void Notify(IntPtr ctl, int code) {
@@ -172,6 +196,51 @@ function Save-SimScreen([string]$OutFile) {
     }
     Close-SaveDialog
     return $false
+}
+
+# Stops the app in the simulator and returns the look of the empty screen that is left, so
+# that the next app can't be mistaken for this one.
+function Stop-SimApp {
+    $window = Get-SimMainWindow
+    # The title names a watch once an app has been loaded.
+    if ([CiqWin]::TextOf($window) -notlike '* - *') { return [CiqWin]::Look($window) }
+    $running = [CiqWin]::Look($window)
+    Invoke-SimMenu 'File', 'Kill App'
+    for ($i = 0; $i -lt 20 -and $running; $i++) {
+        Start-Sleep -Milliseconds 100
+        if ([CiqWin]::Look($window) -ne $running) { Start-Sleep -Milliseconds 200; break }
+    }
+    return [CiqWin]::Look($window)
+}
+
+# The simulator's copy of the last app it was given.
+function Get-SimAppTime {
+    $files = @(Get-ChildItem -Path (Join-Path ([IO.Path]::GetTempPath()) 'com.garmin.connectiq\GARMIN\APPS\MEDIA\*.PRG') -ErrorAction SilentlyContinue)
+    if (-not $files) { return [datetime]::MinValue }
+    return ($files | Sort-Object LastWriteTimeUtc | Select-Object -Last 1).LastWriteTimeUtc
+}
+
+# Waits until the app that was just sent is on the screen: the simulator has copied it, the
+# screen is no longer the empty one, and it stayed the same for half a second. An app that
+# never stops moving, or a minimized window, which can't be read, gets 5 seconds in all.
+function Wait-SimApp([datetime]$Before, [string]$Empty) {
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while ((Get-SimAppTime) -le $Before) {
+        if (-not (Test-CiqSimRunning)) { Die 'the simulator closed while the app was loading' }
+        if ($watch.Elapsed.TotalSeconds -gt 20) { Die 'the simulator did not take the app within 20 s (try: ciqkit sim stop, then run again)' }
+        Start-Sleep -Milliseconds 100
+    }
+    $last = ''; $since = 0.0; $drawn = $false
+    # At least 2 seconds after the copy, however long that took.
+    $end = [Math]::Max(5, $watch.Elapsed.TotalSeconds + 2)
+    while ($watch.Elapsed.TotalSeconds -lt $end) {
+        Start-Sleep -Milliseconds 100
+        $now = [CiqWin]::Look((Get-SimMainWindow))
+        if ($now -ne $last) { $last = $now; $since = $watch.Elapsed.TotalSeconds }
+        if ($now -and $now -ne $Empty) { $drawn = $true } else { $drawn = $false; continue }
+        if ($watch.Elapsed.TotalSeconds - $since -ge 0.5) { return }
+    }
+    if ($last -and -not $drawn) { Die 'the app did not appear in the simulator' }
 }
 
 function Set-SimWeather([string]$Avail, [string]$Cond, [string]$Temp) {

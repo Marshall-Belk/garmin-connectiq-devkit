@@ -35,7 +35,7 @@ screenshots back.
 ## Quickstart
 
 ```powershell
-git clone -b windows-update https://github.com/Marshall-Belk/garmin-connectiq-devkit
+git clone https://github.com/Marshall-Belk/garmin-connectiq-devkit
 cd garmin-connectiq-devkit
 .\install.cmd         # puts `ciqkit` on your PATH, then open a NEW terminal
 ciqkit setup          # checks/installs Java, key, extension; guides the SDK install
@@ -70,10 +70,14 @@ the directory name and devices are read from `manifest.xml`. To be explicit, cop
 instead of `bin/`. Add that folder to your `.gitignore`. Details:
 [docs/TESTING.md](docs/TESTING.md#where-test-output-goes).
 
+`CIQKIT_WAIT="ready"` makes the simulator commands faster: they go on as soon as your app is on
+the screen instead of waiting a fixed time. Details:
+[docs/SIMULATOR_CONTROL.md](docs/SIMULATOR_CONTROL.md#waiting-for-the-simulator).
+
 ## `ciqkit sim` at a glance
 
 ```powershell
-ciqkit sim launch | reload
+ciqkit sim launch | reload [--no-build]
 ciqkit sim set battery=15 charging=on dnd=on notify=3   # file-based, deterministic
 ciqkit sim display aod                                   # [UI] high|aod|off
 ciqkit sim weather --avail on --cond Rain --temp 9       # [UI]

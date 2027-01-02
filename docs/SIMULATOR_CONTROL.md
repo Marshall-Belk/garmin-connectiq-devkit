@@ -93,9 +93,36 @@ instead of toggling display mode in the sim.
 drives that menu + save dialog with the same window messages. It reads the simulator's own
 picture, so other windows covering the simulator don't affect it.
 
+## Waiting for the simulator
+
+By default `ciqkit sim` waits 3 seconds after starting the simulator and 5 after sending an app.
+With `CIQKIT_WAIT="ready"` in `ciqkit.conf` (or the environment) it looks for real signs instead:
+
+1. **The simulator can take an app** once it listens on a new port from 1234 to 1238, about one
+   second after it starts.
+2. **The running app is stopped first** (`File > Kill App`). That leaves an empty screen with
+   Garmin's triangle, so the picture of the old app can't pass for the new one.
+3. **The app has arrived** when its copy in `%TEMP%\com.garmin.connectiq\GARMIN\APPS\MEDIA` is new.
+4. **The app is drawn** when the simulator's window no longer shows the empty screen and has
+   stayed the same for half a second.
+
+If the app doesn't arrive within 20 seconds, or the screen stays empty, the command fails. With
+`fixed` you would get a picture of the triangle. An app that never stops moving gets 5 seconds, as
+with `fixed`. So does a minimized simulator, because Windows can't read its window.
+
+Measured with SDK 9.3.1 on the Forerunner 55 and 265 on 2027-01-01: `set` takes 7 seconds instead
+of 12, and `reload --no-build` 5.
+
+Two more options save time in scripts, with either way of waiting:
+
+- `reload --no-build` loads the build that is there without compiling again.
+- `set --no-app` restarts the simulator without loading the app. Use it right before `weather`,
+  which loads the app itself. Give `weather` the same watch with `--device`, because the simulator
+  doesn't know it yet.
+
 ## Gotchas
 
-- Each file-based change costs one sim relaunch (~8–10 s). Batch with a single
+- Each file-based change costs one sim relaunch (7 to 12 s). Batch with a single
   `ciqkit sim set a=… b=… c=…` instead of chaining commands.
 - After a test build, a leftover test PRG can confuse settings lookup — relaunch.
 - UI-automation commands fail if a modal dialog is already open; `ciqkit sim` closes the
